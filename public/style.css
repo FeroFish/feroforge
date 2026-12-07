@@ -7,3 +7,6 @@ body:has(#about:not([hidden])){background:#000}
 #about .about:before{position:static;grid-column:2;grid-row:1/7;align-self:center;width:100%;aspect-ratio:1672/941;background:url(assets/ferobot.webp) center/contain no-repeat;opacity:1;z-index:auto}
 #about .values article{background:#000;border:1px solid var(--green)}
 @media(max-width:760px){#about .about{grid-template-columns:minmax(0,1fr);gap:0}#about .about:before{grid-column:1;grid-row:7;width:min(100%,420px);justify-self:center;margin:8px 0 16px}#about .values article{min-height:52px}}
+
+/* Match the header social icon to FeroForge branding. */
+header .social{color:var(--green)}

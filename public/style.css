@@ -10,3 +10,5 @@ body:has(#about:not([hidden])){background:#000}
 
 /* Match the header social icon to FeroForge branding. */
 header .social{color:var(--green)}
+
+.game-version{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}nav a{border-bottom:2px solid transparent}nav a[aria-current=page]{border-bottom-color:var(--green)}.top-row{display:flex;justify-content:flex-end;margin-top:32px}#backtop{display:inline-flex;align-items:center;gap:8px}#backtop img{width:32px;height:32px;object-fit:contain}@media(max-width:760px){.top-row{justify-content:center}nav a{width:100%}}

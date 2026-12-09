@@ -2,15 +2,23 @@
 const $=id=>document.getElementById(id), game=$('game'), player=$('player'), gate=$('gate');
 const url='https://ferofish.github.io/colonial-companions/';
 const mobile=matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||innerWidth<=760;
-let waiting=false, loaded=false, full=false;
+let loaded=false, full=false;
 function load(){if(!loaded){player.src=url;loaded=true;}player.hidden=false;gate.hidden=true;$('expand').hidden=false;}
-function enter(){load();full=true;game.classList.add('full');document.body.classList.add('lock');$('exit').hidden=false;if(game.requestFullscreen)game.requestFullscreen().catch(()=>{});}
-function leave(){full=false;waiting=false;game.classList.remove('full');document.body.classList.remove('lock');$('exit').hidden=true;if(document.fullscreenElement===game)document.exitFullscreen().catch(()=>{});}
-function cancel(){waiting=false;$('rotate').hidden=true;$('cancel').hidden=true;$('play').hidden=false;}
-// The game (~120 MB) loads only after the visitor presses Play.
-$('play').onclick=()=>{if(mobile&&innerHeight>innerWidth){waiting=true;$('rotate').hidden=false;$('cancel').hidden=false;$('play').hidden=true;}else if(mobile)enter();else load();};$('cancel').onclick=cancel;$('exit').onclick=leave;$('expand').onclick=()=>{if(mobile&&innerHeight>innerWidth){leave();gate.hidden=false;player.hidden=true;waiting=true;$('rotate').hidden=false;$('cancel').hidden=false;$('play').hidden=true;}else enter();};
-addEventListener('resize',()=>{if(waiting&&innerWidth>innerHeight){cancel();enter();}});document.addEventListener('fullscreenchange',()=>{if(full&&!document.fullscreenElement){full=false;game.classList.remove('full');document.body.classList.remove('lock');$('exit').hidden=true;}});addEventListener('keydown',e=>{if(e.key==='Escape'&&full)leave();});
-function route(){const id=['home','colonial','palette','about'].includes(location.hash.slice(1))?location.hash.slice(1):'home';if(id!=='home'){leave();cancel();}document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==id);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(id==='palette'&&!$('paletteframe').hasAttribute('src'))$('paletteframe').src='feropalette/';scrollTo(0,0);}
+// Full screen must be requested straight from a tap, or the browser refuses it.
+function goFullscreen(){const r=game.requestFullscreen||game.webkitRequestFullscreen;if(!r)return Promise.resolve();try{return Promise.resolve(r.call(game,{navigationUI:'hide'})).catch(()=>{});}catch(e){return Promise.resolve();}}
+function enter(){load();full=true;game.classList.add('full');document.body.classList.add('lock');$('exit').hidden=false;
+  goFullscreen().then(()=>{if(mobile&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});});
+  scrollTo(0,0);}
+function leave(){full=false;game.classList.remove('full');document.body.classList.remove('lock');$('exit').hidden=true;
+  if(screen.orientation&&screen.orientation.unlock)try{screen.orientation.unlock();}catch(e){}
+  const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe===game)(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+function cancel(){$('rotate').hidden=true;$('cancel').hidden=true;$('play').hidden=false;}
+// The game (~120 MB) loads only after the visitor presses Play. On phones it opens
+// full screen straight away (the game itself asks to be turned sideways if needed).
+$('play').onclick=()=>{if(mobile)enter();else load();};$('cancel').onclick=cancel;$('exit').onclick=leave;$('expand').onclick=enter;
+function fsChange(){if(full&&!(document.fullscreenElement||document.webkitFullscreenElement)&&!mobile){full=false;game.classList.remove('full');document.body.classList.remove('lock');$('exit').hidden=true;}}
+document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);addEventListener('keydown',e=>{if(e.key==='Escape'&&full)leave();});
+function route(){const id=['home','colonial','palette','about'].includes(location.hash.slice(1))?location.hash.slice(1):'home';if(id!=='home'&&full)leave();document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==id);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(id==='palette'&&!$('paletteframe').hasAttribute('src'))$('paletteframe').src='feropalette/';scrollTo(0,0);}
 addEventListener('hashchange',route);route();
 // [category, date, title, body] — set each entry's own date when you add it.
 const entries=[['News','DEC 6, 2026','Welcome to the development journal','Follow development progress, upcoming features, improvements and bug fixes as the game continues to grow.'],['Development','DEC 6, 2026','Mobile experience','Work is focused on improving landscape gameplay and fullscreen controls.'],['Development','DEC 6, 2026','Transition to Godot','Development continues on the Godot version of Colonial Companions.'],['Roadmap','DEC 6, 2026','Everyday life','Future plans include cooking, crafting, home decoration and companion activities.']];

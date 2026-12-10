@@ -3,6 +3,11 @@ const $=id=>document.getElementById(id), game=$('game'), player=$('player'), gat
 const url='https://ferofish.github.io/colonial-companions/';
 const mobile=matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||innerWidth<=760;
 let loaded=false, full=false;
+// iPhones don't let websites go full screen (only iPads do), so iPhone visitors in the
+// browser get a tip. Opened from the home screen, the page runs with no browser bar.
+const iphone=/iPhone|iPod/.test(navigator.userAgent);
+const installed=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
+if(iphone&&!installed)$('tip').hidden=false;
 function load(){if(!loaded){player.src=url;loaded=true;}player.hidden=false;gate.hidden=true;$('expand').hidden=false;}
 // Full screen must be requested straight from a tap, or the browser refuses it.
 function goFullscreen(){const r=game.requestFullscreen||game.webkitRequestFullscreen;if(!r)return Promise.resolve();try{return Promise.resolve(r.call(game,{navigationUI:'hide'})).catch(()=>{});}catch(e){return Promise.resolve();}}

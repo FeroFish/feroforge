@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Check Six | FeroForge</title>
+<meta name="description" content="Check Six: an endless arcade jet dogfight. Drag to dodge, brake to make enemies overshoot, drop flares to beat missiles. Free to play in your browser.">
+<link rel="canonical" href="https://feroforge.com/check-six/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="theme-color" content="#0d62d7">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Game"></canvas>
+
+<div id="hud" hidden>
+  <div id="bar" role="status" aria-label="Distance, iron and fuel"><div class="f" id="dist">0</div><div class="f" id="coins">0</div><div id="fuel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="under"><div class="hp" id="hp"></div><span class="px" id="roll">ROLL</span><span class="px" id="upReady" hidden>UPGRADE READY</span><span class="px" id="rankNow"></span><button id="pauseBtn" aria-label="Pause">❚❚</button></div>
+</div>
+<div id="combo" class="px"></div>
+<button id="flareBtn" class="px" hidden aria-label="Drop flares">FLARE<br><span id="flareN">3</span></button>
+<div id="hint" hidden></div>
+<div id="banner" class="px"></div>
+
+<section class="ov title" id="title">
+  <div style="width:min(100%,420px);text-align:center">
+    <h1 class="logo px">CHECK<br>SIX</h1>
+    <p class="tag">They're on your tail. Shake them, then shoot them down.</p>
+    <div class="how"><div><b>👆</b>Drag to fly</div><div><b>✨</b>Tap to drop flares</div><div><b>⬇</b>Brake so they fly past</div><div><b>↔</b>Flick to barrel roll</div></div>
+    <button class="big" id="playBtn">FLY</button>
+    <div class="row"><button class="alt" id="hangarBtn">Hangar</button><button class="alt" id="missionsBtn">Missions</button></div>
+    <div class="row"><button class="alt" id="soundBtn">Sound: on</button></div>
+    <p class="px" style="font-size:11px;margin:10px 0 0;text-shadow:0 2px 0 #0a2a66" id="bestLine"></p>
+  </div>
+</section>
+<section class="ov" id="over" hidden><div class="card">
+  <h2 id="overTitle">Shot down!</h2><div id="overNew"></div>
+  <div class="stats"><div>Score<b id="oScore">0</b></div><div>Best<b id="oBest">0</b></div><div>Distance<b id="oDist">0</b></div><div>Jets downed<b id="oKills">0</b></div></div>
+  <p class="wallet">Iron earned: <b id="oCoins">0</b></p>
+  <ul class="mis" id="oMis"></ul>
+  <button class="big" id="againBtn">FLY AGAIN</button>
+  <div class="row"><button class="alt" id="overHangar">Hangar</button><button class="alt" id="overHome">Home</button></div>
+</div></section>
+<section class="ov" id="hangar" hidden><div class="card">
+  <h2>Hangar</h2><div class="ships" id="ships" role="list"></div><div id="jetCard"></div><p class="wallet">You have <b id="hCoins">0</b> iron</p>
+  <div id="ups"></div>
+  <button class="big" id="hangarFly">FLY</button><button class="alt" id="hangarBack">Back</button>
+</div></section>
+<section class="ov" id="missions" hidden><div class="card">
+  <h2>Missions</h2><p class="small" style="margin:0 0 4px">Complete them in a single flight to earn bonus iron.</p>
+  <ul class="mis" id="mList"></ul><p class="small" id="rankLine"></p>
+  <button class="alt" id="missionsBack">Back</button>
+</div></section>
+<section class="ov" id="supply" hidden><div class="card">
+  <h2>Supply drop!</h2><p class="small" style="margin:0 0 6px"><span id="supplyWhy"></span>. Upgrades take effect right away.</p>
+  <p class="wallet">You have <b id="sCoins">0</b> iron</p><div id="sUps"></div>
+  <button class="big" id="supplyGo">BACK TO THE FIGHT</button>
+</div></section>
+<section class="ov" id="paused" hidden><div class="card">
+  <h2>Paused</h2><button class="big" id="resumeBtn">RESUME</button><button class="alt" id="quitBtn">End flight</button>
+</div></section>
+
+<script src="game.js"></script>
+</body>
+</html>

@@ -426,6 +426,28 @@ $('hangarBack').onclick = () => show(G && state === 'over' ? 'over' : 'title'); 
 $('overHome').onclick = () => { G = null; state = 'title'; show('title'); };
 $('pauseBtn').onclick = togglePause; $('resumeBtn').onclick = togglePause;
 $('quitBtn').onclick = () => { state = 'play'; show(null); endRun('Flight ended'); };
+// Full screen on phones. Android goes full screen on the first tap (a browser only allows it
+// straight from a tap) and stays upright; the button gets you back if you leave it. iPhones don't
+// let websites go full screen, so iPhone players get a tip to add the game to the home screen.
+const fsRoot = document.documentElement;
+const fsReq = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen;
+const canFull = !!fsReq && (document.fullscreenEnabled || document.webkitFullscreenEnabled) !== false;
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+function goFull() {
+  if (!canFull || isFull()) return;
+  try {
+    Promise.resolve(fsReq.call(fsRoot, { navigationUI: 'hide' })).then(() => {
+      try { screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
+    }).catch(() => {});
+  } catch (e) {}
+}
+function fullUi() { $('fsBtn').hidden = !canFull || isFull() || installed; setTimeout(resize, 50); }
+$('fsBtn').onclick = goFull;
+document.addEventListener('fullscreenchange', fullUi); document.addEventListener('webkitfullscreenchange', fullUi);
+if (matchMedia('(pointer: coarse)').matches && !installed) addEventListener('pointerdown', goFull, { capture: true, once: true });
+if (/iPhone|iPod/.test(navigator.userAgent) && !installed && !canFull) $('iosTip').hidden = false;
+fullUi();
 $('soundBtn').onclick = () => { S.muted = !S.muted; save(); titleInfo(); if (!S.muted) SFX.coin(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); save(); });
 

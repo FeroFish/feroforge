@@ -1,3 +1,4 @@
+
 @font-face{font-family:"Pixel";src:url(fonts/silkscreen.woff) format("woff");font-display:swap}
 @font-face{font-family:"UI";src:url(fonts/outfit-regular.woff) format("woff");font-weight:400 600;font-display:swap}
 @font-face{font-family:"UI";src:url(fonts/outfit-bold.woff) format("woff");font-weight:700 900;font-display:swap}
@@ -53,7 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .big{display:block;width:100%;min-height:60px;border-radius:16px;background:var(--red);color:#fff;font-size:22px;font-weight:800;box-shadow:0 5px 0 #8f1d0e;margin:10px 0}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #8f1d0e}
 .alt{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--sky);color:#fff;font-size:18px;font-weight:700;box-shadow:0 4px 0 #0a2a66;margin:8px 0}
-.row{display:flex;gap:10px}.row>*{flex:1}
+.row{display:flex;gap:10px}.row>*{flex:1}.tip{font-size:13px;line-height:1.4;margin:6px 0 0;opacity:.9}[hidden]{display:none!important}
 .how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 4px;color:#fff;font-size:13px;font-weight:700}
 .how div{background:#0a2a6699;border-radius:12px;padding:10px 6px}
 .how b{display:block;font-size:24px;margin-bottom:4px}
@@ -84,4 +85,3 @@ h2{margin:0 0 6px;font-size:26px}
 .jetcard img{width:96px;height:96px;object-fit:contain;image-rendering:auto}
 .jetcard .lv{font-family:"Pixel",monospace;font-size:11px;color:#8fe024}.jetcard h3{margin:4px 0;font-size:18px}.jetcard p{margin:0;font-size:13px;color:#cbd5e1}
 .jetcard .bar{height:8px;border-radius:4px;background:#2b2f38;margin-top:8px;overflow:hidden}.jetcard .bar b{display:block;height:100%;background:linear-gradient(90deg,#8fe024,#5fb81a)}
-

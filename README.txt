@@ -8,3 +8,5 @@ v0.56.0 Check Six: the jet dogfight game has its own page (#checksix, menu link 
 v0.56.1 Check Six full screen: on phones the game goes full screen on the first tap (Android and other browsers that allow it) and stays upright, with a Full screen button to get back. iPhones don't allow websites to go full screen, so iPhone players get a tip to add the game to the home screen, where it opens with no browser bar (check-six/manifest.webmanifest, icons). Built from the game source with jetgame tools/build_feroforge.py.
 
 v0.56.2 Check Six: the opening is tougher (missile jets and a second jet arrive sooner, the first jets fire a bit more), easing back to the old curve after the first few minutes.
+
+v0.56.3 Check Six: new HUD art (distance, iron, fuel, health bar, flares, and a Pilot button that pauses).

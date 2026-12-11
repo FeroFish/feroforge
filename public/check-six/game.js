@@ -351,9 +351,9 @@ function draw(dt) {
 let hudCache = {};
 function updHud(force) {
   if (!G) return; const p = G.p, set = (id, v) => { if (force || hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } };
-  set('dist', Math.min(999999, Math.floor(G.dist)).toLocaleString('en-US')); set('coins', String(Math.min(99999, G.coins))); set('flareN', String(p.flares)); set('rankNow', rankOf(S.kills));
+  set('dist', Math.min(999999, Math.floor(G.dist)).toLocaleString('en-US')); set('coins', String(Math.min(99999, G.coins))); set('flareN', String(p.flares)); set('flaresHud', String(p.flares)); set('rankNow', rankOf(S.kills));
   $('combo').textContent = G.combo > 1 ? `COMBO x${G.combo}` : '';
-  const hpKey = p.hp + '/' + p.maxHp; if (force || hudCache.hp !== hpKey) { hudCache.hp = hpKey; $('hp').innerHTML = Array.from({ length: p.maxHp }, (_, i) => `<i class="${i < p.hp ? '' : 'off'}"></i>`).join(''); }
+  const hpKey = p.hp + '/' + p.maxHp; if (force || hudCache.hp !== hpKey) { hudCache.hp = hpKey; $('hp').innerHTML = Array.from({ length: p.maxHp }, (_, i) => `<i class="${i < p.hp ? 'on' : ''}"></i>`).join(''); $('hp').classList.toggle('low', p.hp <= 1); }
   const cells = Math.ceil(clamp(p.fuel / p.maxFuel, 0, 1) * 10); if (force || hudCache.cells !== cells) { hudCache.cells = cells; [...$('fuel').children].forEach((c, i) => c.classList.toggle('on', i < cells)); } $('fuel').classList.toggle('low', p.fuel < p.maxFuel * 0.22);
   $('flareBtn').disabled = p.flares <= 0 || p.flareCd > 0.3; $('roll').classList.toggle('ready', p.rollCd <= 0); const ur = canAfford(); if (hudCache.ur !== ur) { hudCache.ur = ur; $('upReady').hidden = !ur; }
 }

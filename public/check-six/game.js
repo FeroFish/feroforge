@@ -81,8 +81,8 @@ function startRun() {
   const jl = jetLevel(), sh = ship();
   G = { jl, sh, rocketT: 2, rockets: [], t: 0, dist: 0, score: 0, kills: 0, coins: 0, decoys: 0, fuelCans: 0, leaders: 0, combo: 1, bestCombo: 1, cleanKills: 0, bestClean: 0, shake: 0, over: false,
     p: { x: W / 2, y: H * 0.42, tx: W / 2, ty: H * 0.42, vx: 0, vy: 0, bank: 0, hp: Math.max(1, 3 + up.armor + (jl >= 2 ? 1 : 0) + sh.hp), maxHp: Math.max(1, 3 + up.armor + (jl >= 2 ? 1 : 0) + sh.hp), inv: 2, fire: 0, fuel: 100 + up.tank * 25, maxFuel: 100 + up.tank * 25, flares: Math.max(1, 3 + Math.floor(up.flares / 2) + sh.flares), maxFlares: Math.max(1, 3 + Math.floor(up.flares / 2) + sh.flares), flareT: 0, flareCd: 0, roll: 0, rollDir: 0, rollCd: 0 },
-    enemies: [], bullets: [], booms: [], rollDodges: 0, ebullets: [], missiles: [], flares: [], pickups: [], parts: [], floaters: [], spawnT: 1.5, fuelT: 4, coinT: 2.5, nextLeader: 10, milestone: 1000, missileSeen: false, behindT: 0, sf: 1, slow: 0, slowCd: 0, hitstop: 0, tickT: 0, healPity: 0, healSeen: false, reversals: 0 };
-  state = 'play'; S.flights++; save(); show(null); $('hud').hidden = false; $('flareBtn').hidden = false; updHud(true);
+    enemies: [], bullets: [], booms: [], rollDodges: 0, ebullets: [], missiles: [], flares: [], pickups: [], parts: [], floaters: [], spawnT: 1.5, fuelT: 4, coinT: 2.5, nextLeader: 10, milestone: 1000, missileSeen: false, behindT: 0, sf: 1, slow: 0, slowCd: 0, hitstop: 0, tickT: 0, healPity: 0, healSeen: false, reversals: 0, special: null, specialPity: 0, allies: [], abullets: [], ghost: 0, wing: null, specialsUsed: 0 };
+  state = 'play'; S.flights++; save(); show(null); $('hud').hidden = false; updSpecialBtn(); updHud(true);
   if (S.tut < 1) hint('Drag anywhere to fly. Keep moving!', 3.5);
 }
 const threat = () => G.kills * 0.35 + G.t / 18 + Math.min(3.5, G.kills * 0.4 + G.t / 25) * clamp((180 - G.t) / 90, 0, 1); // the extra makes the first 90 seconds tougher, then fades so the late game is unchanged
@@ -137,7 +137,7 @@ function updEnemies(dt) {
     if (e.locking) { e.lockBeep = (e.lockBeep || 0) - dt; if (e.lockBeep <= 0) { e.lockBeep = 0.08 + e.missileCd * 0.18; tone(1100 + (LOCK_T - e.missileCd) * 900, 0.05, 'square', 0.04); } }
     else if (e.missileCd < LOCK_T && isFinite(e.missileCd)) e.missileCd = LOCK_T + 0.4; // lost the lock: start over
     if (behind && e.y < H && e.missileCd <= 0) { e.missileCd = e.missileRate; e.locking = false; const v = (260 + Math.min(threat(), 50) * 3) * U; G.missiles.push({ x: e.x, y: e.y - 40 * U, a: -Math.PI / 2, v: v * 0.35, vmax: v, turn: 2.1 + Math.min(threat(), 50) * 0.03, life: 4.8, target: null, smoke: 0, age: 0 }); SFX.warn(); setTimeout(SFX.warn, 140); setTimeout(SFX.warn, 280); buzz(60);
-      if (!G.missileSeen && S.tut < 2) { G.missileSeen = true; hint('MISSILE! Tap the FLARE button (or tap the sky) to decoy it.', 4); } }
+      if (!G.missileSeen && S.tut < 2) { G.missileSeen = true; hint('MISSILE! Tap the sky to drop flares and decoy it.', 4); } }
   }
 }
 function enemyShot(e) { if (e.leader && !e._twin) { e._twin = true; const x0 = e.x; for (const o of [-34, 34]) { e.x = x0 + o * U; enemyShot(e); } e.x = x0; e._twin = false; return; } const p = G.p, lead = Math.min(1, e.aim + e.lock * 0.4), sp = (330 + Math.min(threat(), 50) * 7) * U; const tt = Math.max(0.1, (e.y - p.y) / sp), px = p.x + p.vx * tt * lead + rnd(-1, 1) * (1 - lead) * 80 * U; const a = Math.atan2(p.y - e.y, px - e.x); G.ebullets.push({ x: e.x, y: e.y - 42 * U, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp }); }
@@ -168,7 +168,7 @@ function update(dt) {
   if (g.jl >= 5) { g.rocketT -= dt; const ahead = g.enemies.filter(e => e.y < p.y - 40 * U); if (g.rocketT <= 0 && ahead.length) { g.rocketT = 2.2; for (const s2 of [-1, 1]) g.rockets.push({ x: p.x + s2 * 34 * U, y: p.y, a: -Math.PI / 2, v: 520 * U, life: 2.5 }); tone(700, 0.15, 'sawtooth', 0.03, -300); } }
   for (const r of g.rockets) { r.life -= dt; let best = null, bd = 1e9; for (const e of g.enemies) { const d = dist(r, e); if (d < bd) { bd = d; best = e; } } if (best) { const want = Math.atan2(best.y - r.y, best.x - r.x); let d = ((want - r.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI; r.a += clamp(d, -4 * dt, 4 * dt); }
     r.x += Math.cos(r.a) * r.v * dt; r.y += Math.sin(r.a) * r.v * dt; if (Math.random() < 0.5) g.parts.push({ x: r.x, y: r.y, vx: 0, vy: 100 * U, r: 3 * U, life: 0.4, max: 0.4, c: 'smoke' });
-    for (const e of g.enemies) if (!e.dead && Math.abs(r.x - e.x) < 34 * U && Math.abs(r.y - e.y) < 34 * U) { r.life = 0; e.hp -= 4; e.flash = 0.1; boom(r.x, r.y, 60); if (e.hp <= 0) kill(e); } }
+    for (const e of g.enemies) if (!e.dead && Math.abs(r.x - e.x) < 34 * U && Math.abs(r.y - e.y) < 34 * U) { r.life = 0; e.hp -= r.dmg || 4; e.flash = 0.1; boom(r.x, r.y, r.dmg ? 80 : 60); if (e.hp <= 0) kill(e); } }
   g.rockets = g.rockets.filter(r => r.life > 0 && r.y > -40); g.enemies = g.enemies.filter(e => !e.dead);
   for (const b of g.bullets) { b.y -= 900 * U * dt; b.x += (b.vx || 0) * dt; } g.bullets = g.bullets.filter(b => b.y > -20 && !b.dead);
   for (const b of g.ebullets) { b.x += b.vx * dt; b.y += b.vy * dt; } g.ebullets = g.ebullets.filter(b => b.y > -30 && b.y < H + 60 && b.x > -30 && b.x < W + 30 && !b.dead);
@@ -178,8 +178,10 @@ function update(dt) {
   if (g.kills >= g.nextLeader && !g.enemies.some(e => e.leader)) { g.nextLeader += 10; spawnEnemy(true); }
   updEnemies(dt);
   // missiles home on the player, or on the nearest flare
+  g.ghost = Math.max(0, g.ghost - dt);
   for (const m of g.missiles) {
     m.life -= dt;
+    if (g.ghost > 0 && !m.target) { m.target = { x: m.x + Math.cos(m.a) * 3000 + rnd(-900, 900) * U, y: m.y + Math.sin(m.a) * 3000, life: 9 }; m.ghosted = true; m.counted = true; pop(m.x, m.y, 'LOST LOCK'); } // Ghost Protocol: the seeker loses you and wanders off
     // a missile pulled off by a flare stays fooled: when the flare burns out it flies on and fizzles
     if (m.target && m.target.life <= 0) { if (!m.counted) { m.counted = true; g.decoys++; mission('decoys', g.decoys); pop(m.x, m.y, 'DECOYED!'); } m.target = { x: m.x + Math.cos(m.a) * 3000, y: m.y + Math.sin(m.a) * 3000, life: 9 }; m.life = Math.min(m.life, 0.7); }
     let t = m.target || p;
@@ -196,10 +198,11 @@ function update(dt) {
   g.fuelT -= dt; if (g.fuelT <= 0) { g.fuelT = rnd(5.5, 8.5) + Math.min(threat(), 40) * 0.04; g.pickups.push({ k: 'fuel', x: rnd(0.12, 0.88) * W, y: -30 * U }); }
   g.coinT -= dt; if (g.coinT <= 0) { g.coinT = rnd(3, 5.5); const x0 = rnd(0.15, 0.85) * W, curve = rnd(-1, 1); for (let i = 0; i < 4; i++) g.pickups.push({ k: 'coin', v: 3, x: clamp(x0 + Math.sin(i * 0.8) * curve * 60 * U, 24, W - 24), y: -30 * U - i * 46 * U }); }
   const mag = (40 + up.magnet * 26) * U;
-  for (const k of g.pickups) { if (k.k === 'repair') { k.y += 95 * U * dt; k.x = clamp(k.x + Math.sin(g.t * 2 + k.ph) * 40 * U * dt, 30 * U, W - 30 * U); } else k.y += 170 * U * dt; const d = dist(k, p); if (d < mag + 60 * U * (up.magnet > 0)) { k.x += (p.x - k.x) * Math.min(1, dt * 8); k.y += (p.y - k.y) * Math.min(1, dt * 8); }
-    if (d < 32 * U) { k.dead = true; if (k.k === 'fuel') { p.fuel = Math.min(p.maxFuel, p.fuel + 38); g.fuelCans++; mission('fuel', g.fuelCans); SFX.fuel(); pop(k.x, k.y, '+FUEL'); }
+  for (const k of g.pickups) { if (k.home) { k.x += (p.x - k.x) * Math.min(1, dt * 5); k.y += (p.y - k.y) * Math.min(1, dt * 5); } else if (k.k === 'repair' || k.k === 'special') { k.y += 95 * U * dt; k.x = clamp(k.x + Math.sin(g.t * 2 + k.ph) * 40 * U * dt, 30 * U, W - 30 * U); } else k.y += 170 * U * dt; const d = dist(k, p); if (d < mag + 60 * U * (up.magnet > 0)) { k.x += (p.x - k.x) * Math.min(1, dt * 8); k.y += (p.y - k.y) * Math.min(1, dt * 8); }
+    if (d < 32 * U) { k.dead = true; if (k.k === 'special') { gainSpecial(k); } else if (k.k === 'fuel') { p.fuel = Math.min(p.maxFuel, k.full ? p.maxFuel : p.fuel + 38); g.fuelCans++; mission('fuel', g.fuelCans); SFX.fuel(); pop(k.x, k.y, '+FUEL'); }
       else if (k.k === 'repair') { SFX.up(); burst(p.x, p.y, 16, '#7dff4a'); if (p.hp < p.maxHp) { p.hp++; pop(k.x, k.y, '+1 HEALTH'); } else { earn(25); pop(k.x, k.y, 'FULL HEALTH +25 iron'); } updHud(true); } else { earn(k.v); SFX.coin(); } updHud(); } }
   g.pickups = g.pickups.filter(k => !k.dead && k.y < H + 40);
+  updSpecials(dt);
   collide();
   for (const q of g.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; } g.parts = g.parts.filter(q => q.life > 0);
   for (const b of g.booms) { b.t += dt; b.y += 90 * U * dt; } g.booms = g.booms.filter(b => b.t < 0.7);
@@ -240,6 +243,8 @@ function kill(e) {
   if (e.leader) { g.leaders++; mission('leaders', g.leaders); g.pickups.push({ k: 'fuel', x: e.x, y: e.y }); }
   g.healPity++; // health canisters are rare: leaders always carry one, other jets about 1 in 12
   if (e.leader || Math.random() < (g.p.hp <= 1 ? 0.15 : 0.08) || g.healPity >= 14) { g.healPity = 0; g.pickups.push({ k: 'repair', x: clamp(e.x, 40 * U, W - 40 * U), y: e.y, ph: rnd(0, 6) }); if (!g.healSeen) { g.healSeen = true; pop(e.x, e.y + 40 * U, 'HEALTH DROP!'); } }
+  g.specialPity++; // specials are rare: most leaders carry one, other jets about 1 in 16, and one is guaranteed every 22 kills
+  if (Math.random() < (e.leader ? 0.6 : 0.06) || g.specialPity >= 22) { g.specialPity = 0; g.pickups.push({ k: 'special', x: clamp(e.x, 40 * U, W - 40 * U), y: e.y, ph: rnd(0, 6) }); }
   if (e.leader) setTimeout(() => state === 'play' && supplyDrop('Squadron leader down'), 900);
   mission('kills', g.kills); mission('combo', g.combo); mission('nohit', g.cleanKills);
   if (S.tut < 3 && g.kills === 1) { S.tut = 3; save(); hint('Nice shot! Grab fuel cans so you never run dry.', 3.5); }
@@ -275,7 +280,7 @@ function endRun(why) {
   while (S.missions.length < 3) S.missions.push(newMission(S.missions.map(m => m.k)));
   S.coins += bonus; save(); // flight iron was banked as it was collected
   setTimeout(() => {
-    $('hud').hidden = true; $('flareBtn').hidden = true; $('combo').textContent = '';
+    $('hud').hidden = true; $('specialBtn').hidden = true; $('specialTimer').textContent = ''; $('combo').textContent = '';
     $('overTitle').textContent = why; $('overNew').innerHTML = isBest ? '<p class="new">New best score!</p>' : '';
     $('oScore').textContent = score.toLocaleString(); $('oBest').textContent = S.best.toLocaleString(); $('oDist').textContent = `${Math.floor(g.dist).toLocaleString()} m`; $('oKills').textContent = g.kills;
     $('oCoins').textContent = `${g.coins}${bonus ? ` + ${bonus} mission bonus` : ''}`; save();
@@ -315,6 +320,7 @@ function draw(dt) {
     const g = G, p = g.p; if (g.shake) cx.translate(rnd(-1, 1) * g.shake, rnd(-1, 1) * g.shake);
     for (const k of g.pickups) { if (k.k === 'coin') frameOf(ART.iron, 8, Math.floor(performance.now() / 90 + k.x * 0.1), k.x, k.y, (k.v > 1 ? 30 : 22) * U);
       else if (k.k === 'fuel') frameOf(ART.fuel, 8, Math.floor(performance.now() / 90 + k.x), k.x, k.y, 40 * U);
+      else if (k.k === 'special') drawCrate(k.x, k.y, k.ph);
       else frameOf(ART.heal, 20, Math.floor(performance.now() / 70 + k.ph * 3), k.x, k.y, 62 * U); }
     for (const q of g.parts) { const a = q.life / q.max; cx.globalAlpha = q.c === 'smoke' ? a * 0.5 : a; cx.fillStyle = q.c === 'smoke' ? '#e9f1ff' : q.c; const r = q.c === 'smoke' ? q.r * (2 - a) : q.r; cx.fillRect(q.x - r, q.y - r, r * 2, r * 2); } cx.globalAlpha = 1;
     for (const f of g.flares) { cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(f.x, f.y, 5 * U, 0, 7); cx.fill(); cx.globalAlpha = 0.35; cx.fillStyle = '#ffb703'; cx.beginPath(); cx.arc(f.x, f.y, 14 * U, 0, 7); cx.fill(); cx.globalAlpha = 1; }
@@ -331,11 +337,13 @@ function draw(dt) {
     const fb = ART.fireball; for (const b of g.ebullets) { if (!fb.naturalWidth) { cx.fillStyle = '#ff3b1f'; cx.beginPath(); cx.arc(b.x, b.y, 5 * U, 0, 7); cx.fill(); continue; }
       const fw = fb.naturalWidth / 9, fh = fb.naturalHeight, w = 15 * U, h = w * fh / fw, f = 2 + Math.floor(performance.now() / 55 + b.x) % 6; // the head leads, the flame trails
       cx.save(); cx.translate(b.x, b.y); cx.rotate(Math.atan2(b.vy, b.vx) + Math.PI / 2); cx.drawImage(fb, f * fw, 0, fw, fh, -w / 2, -w * 0.45, w, h); cx.restore(); }
-    for (const r of g.rockets) frameOf(ART.missile, 8, Math.floor(performance.now() / 60), r.x, r.y, 14 * U, r.a + Math.PI / 2);
+    for (const r of g.rockets) frameOf(ART.missile, 8, Math.floor(performance.now() / 60), r.x, r.y, (r.dmg ? 20 : 14) * U, r.a + Math.PI / 2);
+    drawAllies();
+    if (g.ghost > 0) { cx.strokeStyle = `rgba(143,208,255,${0.25 + pulse * 0.25})`; cx.lineWidth = 10 * U; cx.strokeRect(5 * U, 5 * U, W - 10 * U, H - 10 * U); }
     if (!g.over && (p.inv <= 0 || Math.floor(p.inv * 12) % 2)) { const js = ART.ships[g.sh.art][g.jl]; drawJet(js.naturalWidth ? js : ART.jet, p.x, p.y, 86 * U * g.sh.size * ((js.naturalWidth || 192) / 192), p.bank, false, 1, 0, p.roll > 0 ? 1 - p.roll / ROLL_T : 0); }
     // warning arrows for missiles still off-screen below, and for jets on your tail
     for (const m of g.missiles) if (!m.target && m.y > H - 30 * U) { const ax = clamp(m.x, 30 * U, W - 30 * U); cx.fillStyle = pulse > 0.5 ? '#ff2a1f' : '#fff'; cx.beginPath(); cx.moveTo(ax, H - 70 * U); cx.lineTo(ax - 22 * U, H - 34 * U); cx.lineTo(ax + 22 * U, H - 34 * U); cx.fill(); cx.fillStyle = '#0a2a66'; cx.font = `${12 * U}px "Pixel",monospace`; cx.textAlign = 'center'; cx.fillText('!', ax, H - 40 * U); }
-    const incoming = g.missiles.some(m => !m.target) || lk.length; $('flareBtn').classList.toggle('alert', !!incoming);
+    const incoming = g.missiles.some(m => !m.target) || lk.length; $('flaresHud').classList.toggle('alert', !!incoming && p.flares > 0); // the HUD flare count flashes red: drop them!
     if (incoming && !g.over) { cx.font = `${14 * U}px "Pixel",monospace`; cx.textAlign = 'center'; cx.fillStyle = '#0a2a66'; const msg = g.missiles.some(m => !m.target) ? 'MISSILE! FLARE OR ROLL' : 'MISSILE LOCK'; cx.fillText(msg, W / 2 + 2, H * 0.62 + 2); cx.fillStyle = pulse > 0.5 ? '#ff3b1f' : '#ffd23f'; cx.fillText(msg, W / 2, H * 0.62); }
     for (const b of g.booms) frameOf(ART.boom, 16, Math.min(15, Math.floor(b.t / 0.7 * 16)), b.x, b.y, b.s);
     cx.font = `700 ${16 * U}px UI,sans-serif`; cx.textAlign = 'center';
@@ -347,15 +355,108 @@ function draw(dt) {
   drawClouds(true);
 }
 
+
+/* ---------- specials: rare radio crates dropped by shot-down jets. Carry one at a time, call it in when you need it ---------- */
+const SPECIALS = [
+  { k: 'six', name: 'Watch My Six', short: 'WATCH MY SIX', desc: 'Friendly fighter assists for 15 seconds' },
+  { k: 'thunder', name: 'Thunder Strike', short: 'THUNDER STRIKE', desc: 'Allied jets perform a devastating strafing run' },
+  { k: 'ghost', name: 'Ghost Protocol', short: 'GHOST PROTOCOL', desc: 'Enemy missiles temporarily lose tracking' },
+  { k: 'lifeline', name: 'Lifeline', short: 'LIFELINE', desc: 'Friendly aircraft delivers fuel and repairs' },
+  { k: 'rain', name: 'Iron Rain', short: 'IRON RAIN', desc: 'Allied aircraft launches a barrage of missiles' },
+  { k: 'clear', name: 'Clear Skies', short: 'CLEAR SKIES', desc: 'Clears incoming enemy projectiles' },
+  { k: 'rtb', name: 'Return to Base', short: 'RETURN TO BASE', desc: 'A chance to visit the upgrade menu' }];
+const SPEC = Object.fromEntries(SPECIALS.map(x => [x.k, x]));
+const SIX_T = 15, GHOST_T = 8;
+function gainSpecial(k) {
+  const g = G; SFX.up(); burst(k.x, k.y, 14, '#8fd0ff');
+  if (g.special) { earn(25); pop(k.x, k.y, `+25 iron (already carrying ${SPEC[g.special].name})`); return; }
+  const pick = SPECIALS[Math.floor(Math.random() * SPECIALS.length)];
+  g.special = pick.k; pop(k.x, k.y, pick.name.toUpperCase() + '!'); banner(`SPECIAL: ${pick.short}`);
+  if (!S.specialSeen) { S.specialSeen = true; save(); hint(`${pick.name}: ${pick.desc}. Tap CALL IN when you need it!`, 4.5); }
+  updSpecialBtn();
+}
+function updSpecialBtn() { const has = !!(G && G.special && state === 'play'); $('specialBtn').hidden = !has; if (has) $('specialName').textContent = SPEC[G.special].short; }
+// an allied jet: the player's own ship, painted blue
+function ally(x, y, vx, vy, extra = {}) { const a = { x, y, vx, vy, t: 0, life: 6, w: 70, ...extra }; G.allies.push(a); return a; }
+function useSpecial(force) {
+  if (!G || state !== 'play' || G.over) return; const g = G, p = g.p, k = force || g.special; if (!k) return;
+  g.special = null; g.specialsUsed++; updSpecialBtn(); tone(600, 0.12, 'square', 0.05, 400); setTimeout(() => tone(900, 0.15, 'square', 0.05, 300), 120); buzz(30);
+  const nm = SPEC[k].short;
+  if (k === 'six') { g.wing = ally(p.x - 90 * U, H + 80 * U, 0, 0, { kind: 'wing', life: SIX_T + 2, fire: 0.5, side: p.x > W / 2 ? -1 : 1 }); banner(`${nm}: WINGMAN INBOUND`); }
+  else if (k === 'thunder') { for (const [i, fx] of [0.2, 0.5, 0.8].entries()) ally(fx * W, H + (110 + i * 60) * U, 0, -1250 * U, { kind: 'strafe', life: 2.4, w: 78, hits: new Set() }); banner(`${nm}!`); SFX.boom(); }
+  else if (k === 'ghost') { g.ghost = GHOST_T; for (const e of g.enemies) e.locking = false; banner(`${nm}: MISSILES BLIND`); tone(200, 0.5, 'sine', 0.06, 800); }
+  else if (k === 'lifeline') { ally(-80 * U, p.y - 190 * U, 400 * U, 0, { kind: 'supply', life: 4, dropped: false }); banner(`${nm} INBOUND`); }
+  else if (k === 'rain') { ally(-80 * U, Math.max(90 * U, p.y - 260 * U), 560 * U, 0, { kind: 'rain', life: 3.2, shots: 12, fire: 0.15 }); banner(`${nm}!`); }
+  else if (k === 'clear') {
+    for (const b of g.ebullets) { burst(b.x, b.y, 4, '#ffffff'); b.dead = true; }
+    for (const m of g.missiles) { boom(m.x, m.y, 60); m.life = 0; }
+    g.ebullets = []; g.missiles = []; for (const e of g.enemies) { e.burstLeft = 0; e.fireCd = Math.max(e.fireCd, 1.5); if (isFinite(e.missileCd)) e.missileCd = Math.max(e.missileCd, 3); e.locking = false; }
+    g.flash = 1; banner(`${nm}!`); SFX.boom();
+  }
+  else if (k === 'rtb') { banner('RETURN TO BASE'); setTimeout(() => state === 'play' && supplyDrop('Return to base', true), 400); }
+}
+function updSpecials(dt) {
+  const g = G, p = g.p; g.flash = Math.max(0, (g.flash || 0) - dt * 2);
+  for (const a of g.allies) {
+    a.t += dt;
+    if (a.kind === 'wing') { // flies beside you and shoots at whatever is closest, front or behind
+      const leaving = a.t > SIX_T, tx = leaving ? a.x : clamp(p.x + a.side * 95 * U, 36 * U, W - 36 * U), ty = leaving ? -200 * U : p.y + 30 * U;
+      a.vx += ((tx - a.x) * 6 - a.vx * 3) * dt; a.vy += ((ty - a.y) * (leaving ? 2 : 6) - a.vy * 3) * dt; a.x += a.vx * dt; a.y += a.vy * dt;
+      a.fire -= dt; let tgt = null, bd = 1e9; for (const e of g.enemies) { const d = dist(a, e); if (d < bd && e.y > 0 && e.y < H) { bd = d; tgt = e; } }
+      if (!leaving && a.fire <= 0 && tgt) { a.fire = 0.16; const ang = Math.atan2(tgt.y - a.y, tgt.x - a.x), sp = 1000 * U; g.abullets.push({ x: a.x + Math.cos(ang) * 30 * U, y: a.y + Math.sin(ang) * 30 * U, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, dmg: 1.5 }); if (Math.random() < 0.3) SFX.shot(); }
+      if (leaving && a.y < -120 * U) a.life = 0; else a.life = 99;
+      $('specialTimer').textContent = leaving ? '' : `WINGMAN ${Math.ceil(SIX_T - a.t)}s`;
+    } else if (a.kind === 'strafe') { // a line of tracers rakes every jet it passes
+      a.y += a.vy * dt; a.life -= dt; if (Math.random() < 0.9) g.abullets.push({ x: a.x + rnd(-26, 26) * U, y: a.y - 40 * U, vx: 0, vy: -1500 * U, dmg: 0, fx: true });
+      for (const e of g.enemies) if (!a.hits.has(e) && !e.dead && Math.abs(e.y - a.y) < 50 * U && Math.abs(e.x - a.x) < W * 0.22) { a.hits.add(e); e.hp -= e.leader ? e.maxHp * 0.5 : 999; e.flash = 0.2; boom(e.x, e.y, 70); if (e.hp <= 0) kill(e); }
+      if (a.y < -150 * U) a.life = 0;
+    } else if (a.kind === 'supply') { // swoops over and drops a full fuel can and repairs that fly straight to you
+      a.x += a.vx * dt; a.life -= dt; if (!a.dropped && a.x > p.x) { a.dropped = true; g.pickups.push({ k: 'fuel', full: true, home: true, x: a.x, y: a.y + 20 * U }); for (let i = 0; i < 2; i++) g.pickups.push({ k: 'repair', home: true, x: a.x + (i ? 20 : -20) * U, y: a.y + 20 * U, ph: rnd(0, 6) }); pop(a.x, a.y + 40 * U, 'FUEL & REPAIRS!'); SFX.fuel(); }
+      if (a.x > W + 120 * U) a.life = 0;
+    } else if (a.kind === 'rain') { // crosses the sky ripple-firing homing missiles
+      a.x += a.vx * dt; a.life -= dt; a.fire -= dt;
+      if (a.shots > 0 && a.fire <= 0 && a.x > 20 * U) { a.fire = 0.12; a.shots--; g.rockets.push({ x: a.x, y: a.y + 20 * U, a: Math.PI / 2 + rnd(-0.6, 0.6), v: 560 * U, life: 3, dmg: 8 }); tone(500, 0.08, 'sawtooth', 0.03, -200); }
+      if (a.x > W + 120 * U) a.life = 0;
+    }
+  }
+  g.allies = g.allies.filter(a => a.life > 0); if (g.wing && !g.allies.includes(g.wing)) { g.wing = null; $('specialTimer').textContent = ''; }
+  if (g.ghost > 0) $('specialTimer').textContent = `GHOST PROTOCOL ${Math.ceil(g.ghost)}s`; else if (!g.wing && $('specialTimer').textContent.startsWith('GHOST')) $('specialTimer').textContent = '';
+  for (const b of g.abullets) { b.x += b.vx * dt; b.y += b.vy * dt; if (b.fx) continue;
+    for (const e of g.enemies) if (!e.dead && !b.dead && Math.abs(b.x - e.x) < (e.leader ? 70 : 34) * U && Math.abs(b.y - e.y) < (e.leader ? 48 : 32) * U) { b.dead = true; e.hp -= b.dmg; e.flash = 0.08; if (e.hp <= 0) kill(e); } }
+  g.abullets = g.abullets.filter(b => !b.dead && b.y > -40 && b.y < H + 40 && b.x > -40 && b.x < W + 40); g.enemies = g.enemies.filter(e => !e.dead);
+}
+const blueCache = new Map();
+function blueJet(im) { // the player's jet with its red paint swapped for blue (cached per sprite)
+  if (blueCache.has(im)) return blueCache.get(im); const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w) return im;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  try { const d = x.getImageData(0, 0, w, h), a = d.data; for (let i = 0; i < a.length; i += 4) { const r = a[i], gg = a[i + 1], b = a[i + 2]; if (r > gg + 25 && r > b + 25) { a[i] = Math.round(b * 0.6); a[i + 1] = Math.round(gg * 0.9 + (r - gg) * 0.35); a[i + 2] = r; } } x.putImageData(d, 0, 0); } catch (err) { return im; }
+  blueCache.set(im, c); return c;
+}
+function drawAllies() {
+  const g = G; if (!g.allies.length && !g.abullets.length) return; const js = ART.ships[g.sh.art][g.jl], im = blueJet(js.naturalWidth ? js : ART.jet);
+  cx.strokeStyle = '#9fe0ff'; cx.lineWidth = 3 * U; cx.lineCap = 'round'; cx.beginPath(); for (const b of g.abullets) { const l = Math.hypot(b.vx, b.vy) || 1; cx.moveTo(b.x, b.y); cx.lineTo(b.x - b.vx / l * 14 * U, b.y - b.vy / l * 14 * U); } cx.stroke(); cx.lineCap = 'butt';
+  cx.save();
+  for (const a of g.allies) { cx.save(); cx.translate(a.x, a.y); const flip = a.kind === 'supply' || a.kind === 'rain' ? Math.PI / 2 : 0; cx.rotate(flip); drawJet(im, 0, 0, a.w * U * ((im.width || 192) / 192), clamp((a.vx || 0) / 700, -1, 1) * (flip ? 0 : 1), false); cx.restore(); }
+  cx.restore();
+  if (g.flash > 0) { cx.fillStyle = `rgba(255,255,255,${g.flash * 0.5})`; cx.fillRect(0, 0, W, H); }
+}
+function drawCrate(x, y, ph) { // a supply crate under a little parachute, with a radio star
+  const t = performance.now() / 1000, sw = Math.sin(t * 2 + ph) * 0.15; cx.save(); cx.translate(x, y); cx.rotate(sw);
+  cx.strokeStyle = '#ffffffcc'; cx.lineWidth = 1.5 * U; cx.beginPath(); cx.moveTo(-14 * U, -8 * U); cx.lineTo(-20 * U, -34 * U); cx.moveTo(14 * U, -8 * U); cx.lineTo(20 * U, -34 * U); cx.stroke();
+  cx.fillStyle = '#f4f7ff'; cx.beginPath(); cx.arc(0, -34 * U, 24 * U, Math.PI, 0); cx.fill(); cx.fillStyle = '#5fb2ff'; cx.beginPath(); cx.arc(0, -34 * U, 24 * U, Math.PI, Math.PI * 1.33); cx.lineTo(0, -34 * U); cx.fill(); cx.beginPath(); cx.arc(0, -34 * U, 24 * U, Math.PI * 1.66, 0); cx.lineTo(0, -34 * U); cx.fill();
+  const r = 15 * U; cx.fillStyle = '#1f5fd6'; cx.fillRect(-r, -r * 0.6, r * 2, r * 1.6); cx.strokeStyle = '#0a2a66'; cx.lineWidth = 2 * U; cx.strokeRect(-r, -r * 0.6, r * 2, r * 1.6);
+  cx.fillStyle = '#ffe066'; cx.font = `${16 * U}px "Pixel",monospace`; cx.textAlign = 'center'; cx.fillText('★', 0, r * 0.75);
+  cx.globalAlpha = 0.35 + 0.25 * Math.sin(t * 6); cx.strokeStyle = '#8fd0ff'; cx.lineWidth = 3 * U; cx.beginPath(); cx.arc(0, 0, 30 * U, 0, 7); cx.stroke(); cx.restore(); }
+
 /* ---------- HUD ---------- */
 let hudCache = {};
 function updHud(force) {
   if (!G) return; const p = G.p, set = (id, v) => { if (force || hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } };
-  set('dist', Math.min(999999, Math.floor(G.dist)).toLocaleString('en-US')); set('coins', String(Math.min(99999, G.coins))); set('flareN', String(p.flares)); set('flaresHud', String(p.flares)); set('rankNow', rankOf(S.kills));
+  set('dist', Math.min(999999, Math.floor(G.dist)).toLocaleString('en-US')); set('coins', String(Math.min(99999, G.coins))); set('flaresHud', String(p.flares)); const rk = rankOf(S.kills).toUpperCase(); if (force || hudCache.rank !== rk) { hudCache.rank = rk; $('rank').textContent = rk; $('rank').className = rk.length > 9 ? 'long' : rk.length > 5 ? 'mid' : ''; }
   $('combo').textContent = G.combo > 1 ? `COMBO x${G.combo}` : '';
   const hpKey = p.hp + '/' + p.maxHp; if (force || hudCache.hp !== hpKey) { hudCache.hp = hpKey; $('hp').innerHTML = Array.from({ length: p.maxHp }, (_, i) => `<i class="${i < p.hp ? 'on' : ''}"></i>`).join(''); $('hp').classList.toggle('low', p.hp <= 1); }
   const cells = Math.ceil(clamp(p.fuel / p.maxFuel, 0, 1) * 10); if (force || hudCache.cells !== cells) { hudCache.cells = cells; [...$('fuel').children].forEach((c, i) => c.classList.toggle('on', i < cells)); } $('fuel').classList.toggle('low', p.fuel < p.maxFuel * 0.22);
-  $('flareBtn').disabled = p.flares <= 0 || p.flareCd > 0.3; $('roll').classList.toggle('ready', p.rollCd <= 0); const ur = canAfford(); if (hudCache.ur !== ur) { hudCache.ur = ur; $('upReady').hidden = !ur; }
+  $('roll').classList.toggle('ready', p.rollCd <= 0); const ur = canAfford(); if (hudCache.ur !== ur) { hudCache.ur = ur; $('upReady').hidden = !ur; }
 }
 
 /* ---------- input: drag to fly, tap to flare ---------- */
@@ -368,9 +469,9 @@ cv.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id |
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy)); const k = 1.35; G.p.tx = clamp(drag.sx + dx * k, 20, W - 20); G.p.ty = clamp(drag.sy + dy * k, H * 0.26, H * 0.84); });
 const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; if (drag.moved < 12 && performance.now() - drag.t < 260) dropFlares(); else if (!drag.rolled && Math.abs(drag.vx || 0) > FLICK * 0.8) doRoll(Math.sign(drag.vx)); drag = null; };
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', () => { drag = null; });
-$('flareBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dropFlares(); });
+$('specialBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); useSpecial(); });
 const keys = {};
-addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ' || e.key === 'f') { e.preventDefault(); dropFlares(); } if (e.key === 'q' || e.key === 'Q') doRoll(-1); if (e.key === 'e' || e.key === 'E') doRoll(1); if (e.key === 'Escape' || e.key === 'p') togglePause(); });
+addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ' || e.key === 'f') { e.preventDefault(); dropFlares(); } if (e.key === 'q' || e.key === 'Q') doRoll(-1); if (e.key === 'e' || e.key === 'E') doRoll(1); if (e.key === 'Escape' || e.key === 'p') togglePause(); if (e.key === 'c' || e.key === 'C' || e.key === 'Enter') { e.preventDefault(); useSpecial(); } });
 addEventListener('keyup', e => { keys[e.key] = false; });
 function keySteer(dt) { if (!G || state !== 'play') return; const s = 520 * U * dt, p = G.p; if (keys.ArrowLeft || keys.a) p.tx -= s; if (keys.ArrowRight || keys.d) p.tx += s; if (keys.ArrowUp || keys.w) p.ty -= s; if (keys.ArrowDown || keys.s) p.ty += s; p.tx = clamp(p.tx, 20, W - 20); p.ty = clamp(p.ty, H * 0.26, H * 0.84); }
 
@@ -406,8 +507,8 @@ function upgradeList() {
 }
 const canAfford = () => UPGRADES.some(([k]) => S.up[k] < MAXLV && S.coins >= cost(S.up[k]));
 /* supply drop: a checkpoint after each squadron leader and every 2 km - spend iron, then back to the fight */
-function supplyDrop(why) {
-  if (!G || G.over) return; if (!canAfford()) { banner('SUPPLY DROP: SAVE MORE IRON'); return; }
+function supplyDrop(why, force) {
+  if (!G || G.over) return; if (!canAfford() && !force) { banner('SUPPLY DROP: SAVE MORE IRON'); return; }
   state = 'supply'; drag = null; $('supplyWhy').textContent = why; drawSupply(); show('supply'); SFX.up(); buzz(30);
 }
 function drawSupply() { $('sCoins').textContent = S.coins.toLocaleString(); $('sUps').innerHTML = upgradeList(); }
@@ -462,5 +563,5 @@ function frame(now) {
 }
 setInterval(() => { if (state === 'play') save(); }, 5000); // bank iron even if the app is closed mid-flight
 show('title'); requestAnimationFrame(frame);
-window.__checksix = { get G() { return G; }, get S() { return S; }, update, startRun, dropFlares, spawnEnemy, get state() { return state; } }; // used by the automated tests
+window.__checksix = { get G() { return G; }, get S() { return S; }, update, startRun, dropFlares, spawnEnemy, useSpecial, gainSpecial, SPECIALS, supplyDrop, get state() { return state; } }; // used by the automated tests
 }

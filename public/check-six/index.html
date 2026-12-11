@@ -19,11 +19,12 @@
 <canvas id="cv" aria-label="Game"></canvas>
 
 <div id="hud" hidden>
-  <div id="bar" role="status" aria-label="Distance, iron, fuel, health and flares"><div class="f" id="dist">0</div><div class="f" id="coins">0</div><div id="fuel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="hp"></div><div class="f" id="flaresHud">3</div><button id="pauseBtn" aria-label="Pilot: pause the game"></button></div>
-  <div class="under"><span class="px" id="roll">ROLL</span><span class="px" id="upReady" hidden>UPGRADE READY</span><span class="px" id="rankNow"></span></div>
+  <div id="bar" role="status" aria-label="Distance, iron, fuel, health and flares"><div class="f" id="dist">0</div><div class="f" id="coins">0</div><div id="fuel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="hp"></div><div class="f" id="flaresHud">3</div><div id="rank"></div><button id="pauseBtn" aria-label="Your rank. Tap to pause the game"></button></div>
+  <div class="under"><span class="px" id="roll">ROLL</span><span class="px" id="upReady" hidden>UPGRADE READY</span></div>
 </div>
 <div id="combo" class="px"></div>
-<button id="flareBtn" class="px" hidden aria-label="Drop flares">FLARE<br><span id="flareN">3</span></button>
+<button id="specialBtn" class="px" hidden aria-label="Call in your special">CALL IN<b id="specialName"></b></button>
+<div id="specialTimer" class="px"></div>
 <div id="hint" hidden></div>
 <div id="banner" class="px"></div>
 

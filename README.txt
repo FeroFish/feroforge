@@ -15,3 +15,4 @@ v0.57.0 Guides and info pages: /guides/check-six/ (how to play) and /guides/chec
 v0.58.0 - About page, FeroPalette guide with screenshots, News page with Check Six development notes, footer links, sitemap.
 v0.59.0 - Colonial Companions journal: entries can carry a screenshot and there is an Update filter; first Update entry (Dec 11: tap off menus to close them, George speaks up at the pond) with assets/colonial/pond-bait-stolen.webp. Every game update gets an Update entry in site.js.
 v0.59.1 - Colonial Companions Dec 11 journal entry: added the fishing reward, garden, well and phone pond fixes.
+v0.60.0 - Colonial Companions journal: "A bigger world, with birds and bunnies" update entry with assets/colonial/meadow-bunny.webp.

@@ -246,6 +246,7 @@ privacy = """
 
 <h2>What we collect</h2>
 <p><strong>Nothing about you.</strong> FeroForge has no accounts, sign-ups, comment forms or newsletters, and runs no analytics or tracking scripts. We don't sell or share data, because we don't have any to share.</p>
+<p>If you email us, we see your email address and whatever you write, and we use it only to reply to you. We don't add you to any mailing list or share your message.</p>
 
 <h2>What stays on your device</h2>
 <p>Our games save your progress in your browser's own storage on your device, for example your Check Six iron, upgrades, ships, best scores and settings. This data never leaves your device and we can't see it. You can delete it at any time by clearing this site's data in your browser settings. Doing so resets your progress.</p>
@@ -280,6 +281,7 @@ contact = """
 <h1>Get in touch</h1>
 <p class="lead">Questions, bug reports, ideas for our games, or just want to say hello? We'd love to hear from you.</p>
 <div class="cards">
+<a class="tile" href="mailto:feroforge@outlook.com"><strong>✉ feroforge@outlook.com</strong><small>Email us about anything: bugs, ideas, business</small></a>
 <a class="tile" href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer"><strong>𝕏 @FeroForge</strong><small>Studio news and messages</small></a>
 <a class="tile" href="https://x.com/PlayColonial" target="_blank" rel="noopener noreferrer"><strong>𝕏 @PlayColonial</strong><small>Colonial Companions updates</small></a>
 <a class="tile" href="https://ferofish.itch.io/colonial-companions" target="_blank" rel="noopener noreferrer"><strong>itch.io ↗</strong><small>Colonial Companions game page and comments</small></a>

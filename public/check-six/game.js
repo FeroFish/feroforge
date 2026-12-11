@@ -85,7 +85,7 @@ function startRun() {
   state = 'play'; S.flights++; save(); show(null); $('hud').hidden = false; $('flareBtn').hidden = false; updHud(true);
   if (S.tut < 1) hint('Drag anywhere to fly. Keep moving!', 3.5);
 }
-const threat = () => G.kills * 0.35 + G.t / 18;
+const threat = () => G.kills * 0.35 + G.t / 18 + Math.min(3.5, G.kills * 0.4 + G.t / 25) * clamp((180 - G.t) / 90, 0, 1); // the extra makes the first 90 seconds tougher, then fades so the late game is unchanged
 
 /* ---------- enemies: they get faster, aim better, and evade as the threat rises ---------- */
 function spawnEnemy(leader = false) {
@@ -93,10 +93,10 @@ function spawnEnemy(leader = false) {
   const e = { x: rnd(0.15, 0.85) * W, y: H + 80 * U, vx: 0, vy: 0, tier, leader,
     hp: (leader ? 40 : [5, 8, 12, 16][tier]) * (1 + lv * 0.025), maxHp: 0,
     speed: (200 + Math.min(lv, 60) * 6 + (leader ? 60 : 0)) * U, dropBack: (70 + Math.min(lv, 60) * 3 + tier * 25) * U,
-    aim: clamp(0.25 + lv * 0.035 + (leader ? 0.2 : 0), 0, 0.95), fireCd: rnd(1, 2), fireRate: clamp(2 - lv * 0.035, 0.4, 2) * (leader ? 0.7 : 1),
+    aim: clamp(0.25 + lv * 0.035 + (leader ? 0.2 : 0), 0, 0.95), fireCd: rnd(1, 2), fireRate: clamp(1.7 - lv * 0.035, 0.4, 1.7) * (leader ? 0.7 : 1),
     burst: tier >= 2 || leader ? 3 : 1, missileRate: tier >= 1 || leader ? clamp(9 - lv * 0.12, 3.2, 9) * (leader ? 0.6 : 1) : Infinity,
     evade: tier >= 2 || leader, jink: 0, flash: 0, offset: rnd(-1, 1) };
-  e.missileCd = isFinite(e.missileRate) ? rnd(3, 5) : Infinity; e.fireCd = rnd(1.6, 2.4); // a moment to react after each new jet arrives
+  e.missileCd = isFinite(e.missileRate) ? rnd(3, 5) : Infinity; e.fireCd = rnd(1.3, 2); // a moment to react after each new jet arrives
   e.maxHp = e.hp; G.enemies.push(e);
   if (leader) banner('SQUADRON LEADER!');
 }
@@ -173,7 +173,7 @@ function update(dt) {
   for (const b of g.bullets) { b.y -= 900 * U * dt; b.x += (b.vx || 0) * dt; } g.bullets = g.bullets.filter(b => b.y > -20 && !b.dead);
   for (const b of g.ebullets) { b.x += b.vx * dt; b.y += b.vy * dt; } g.ebullets = g.ebullets.filter(b => b.y > -30 && b.y < H + 60 && b.x > -30 && b.x < W + 30 && !b.dead);
   // spawning: more jets at once as the threat rises; a squadron leader every 10 kills
-  g.spawnT -= dt; const maxE = Math.min(4, 1 + Math.floor(threat() / 11));
+  g.spawnT -= dt; const maxE = Math.min(4, 1 + Math.floor((threat() + 4) / 11)); // a second jet joins around kill 4
   if (g.spawnT <= 0 && g.enemies.length < maxE) { g.spawnT = clamp(3.2 - threat() * 0.05, 1.1, 3.2); spawnEnemy(); }
   if (g.kills >= g.nextLeader && !g.enemies.some(e => e.leader)) { g.nextLeader += 10; spawnEnemy(true); }
   updEnemies(dt);

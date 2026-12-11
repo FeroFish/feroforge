@@ -81,7 +81,7 @@ function startRun() {
   const jl = jetLevel(), sh = ship();
   G = { jl, sh, rocketT: 2, rockets: [], t: 0, dist: 0, score: 0, kills: 0, coins: 0, decoys: 0, fuelCans: 0, leaders: 0, combo: 1, bestCombo: 1, cleanKills: 0, bestClean: 0, shake: 0, over: false,
     p: { x: W / 2, y: H * 0.42, tx: W / 2, ty: H * 0.42, vx: 0, vy: 0, bank: 0, hp: Math.max(1, 3 + up.armor + (jl >= 2 ? 1 : 0) + sh.hp), maxHp: Math.max(1, 3 + up.armor + (jl >= 2 ? 1 : 0) + sh.hp), inv: 2, fire: 0, fuel: 100 + up.tank * 25, maxFuel: 100 + up.tank * 25, flares: Math.max(1, 3 + Math.floor(up.flares / 2) + sh.flares), maxFlares: Math.max(1, 3 + Math.floor(up.flares / 2) + sh.flares), flareT: 0, flareCd: 0, roll: 0, rollDir: 0, rollCd: 0 },
-    enemies: [], bullets: [], booms: [], rollDodges: 0, ebullets: [], missiles: [], flares: [], pickups: [], parts: [], floaters: [], spawnT: 1.5, fuelT: 4, coinT: 2.5, nextLeader: 10, milestone: 1000, missileSeen: false, behindT: 0, sf: 1, slow: 0, slowCd: 0, hitstop: 0, tickT: 0, healPity: 0, healSeen: false, reversals: 0, special: null, specialPity: 0, allies: [], abullets: [], ghost: 0, wing: null, specialsUsed: 0 };
+    enemies: [], bullets: [], booms: [], rollDodges: 0, ebullets: [], missiles: [], flares: [], pickups: [], parts: [], floaters: [], spawnT: 1.5, fuelT: 4, coinT: 2.5, nextLeader: 10, milestone: 1000, missileSeen: false, behindT: 0, sf: 1, slow: 0, slowCd: 0, hitstop: 0, tickT: 0, healPity: 0, healSeen: false, reversals: 0, special: pickSpecial(), charge: 0, allies: [], abullets: [], ghost: 0, wing: null, specialsUsed: 0 };
   state = 'play'; S.flights++; save(); show(null); $('hud').hidden = false; updSpecialBtn(); updHud(true);
   if (S.tut < 1) hint('Drag anywhere to fly. Keep moving!', 3.5);
 }
@@ -198,8 +198,8 @@ function update(dt) {
   g.fuelT -= dt; if (g.fuelT <= 0) { g.fuelT = rnd(5.5, 8.5) + Math.min(threat(), 40) * 0.04; g.pickups.push({ k: 'fuel', x: rnd(0.12, 0.88) * W, y: -30 * U }); }
   g.coinT -= dt; if (g.coinT <= 0) { g.coinT = rnd(3, 5.5); const x0 = rnd(0.15, 0.85) * W, curve = rnd(-1, 1); for (let i = 0; i < 4; i++) g.pickups.push({ k: 'coin', v: 3, x: clamp(x0 + Math.sin(i * 0.8) * curve * 60 * U, 24, W - 24), y: -30 * U - i * 46 * U }); }
   const mag = (40 + up.magnet * 26) * U;
-  for (const k of g.pickups) { if (k.home) { k.x += (p.x - k.x) * Math.min(1, dt * 5); k.y += (p.y - k.y) * Math.min(1, dt * 5); } else if (k.k === 'repair' || k.k === 'special') { k.y += 95 * U * dt; k.x = clamp(k.x + Math.sin(g.t * 2 + k.ph) * 40 * U * dt, 30 * U, W - 30 * U); } else k.y += 170 * U * dt; const d = dist(k, p); if (d < mag + 60 * U * (up.magnet > 0)) { k.x += (p.x - k.x) * Math.min(1, dt * 8); k.y += (p.y - k.y) * Math.min(1, dt * 8); }
-    if (d < 32 * U) { k.dead = true; if (k.k === 'special') { gainSpecial(k); } else if (k.k === 'fuel') { p.fuel = Math.min(p.maxFuel, k.full ? p.maxFuel : p.fuel + 38); g.fuelCans++; mission('fuel', g.fuelCans); SFX.fuel(); pop(k.x, k.y, '+FUEL'); }
+  for (const k of g.pickups) { if (k.home) { k.x += (p.x - k.x) * Math.min(1, dt * 5); k.y += (p.y - k.y) * Math.min(1, dt * 5); } else if (k.k === 'repair') { k.y += 95 * U * dt; k.x = clamp(k.x + Math.sin(g.t * 2 + k.ph) * 40 * U * dt, 30 * U, W - 30 * U); } else k.y += 170 * U * dt; const d = dist(k, p); if (d < mag + 60 * U * (up.magnet > 0)) { k.x += (p.x - k.x) * Math.min(1, dt * 8); k.y += (p.y - k.y) * Math.min(1, dt * 8); }
+    if (d < 32 * U) { k.dead = true; if (k.k === 'fuel') { p.fuel = Math.min(p.maxFuel, k.full ? p.maxFuel : p.fuel + 38); g.fuelCans++; mission('fuel', g.fuelCans); SFX.fuel(); pop(k.x, k.y, '+FUEL'); }
       else if (k.k === 'repair') { SFX.up(); burst(p.x, p.y, 16, '#7dff4a'); if (p.hp < p.maxHp) { p.hp++; pop(k.x, k.y, '+1 HEALTH'); } else { earn(25); pop(k.x, k.y, 'FULL HEALTH +25 iron'); } updHud(true); } else { earn(k.v); SFX.coin(); } updHud(); } }
   g.pickups = g.pickups.filter(k => !k.dead && k.y < H + 40);
   updSpecials(dt);
@@ -243,8 +243,7 @@ function kill(e) {
   if (e.leader) { g.leaders++; mission('leaders', g.leaders); g.pickups.push({ k: 'fuel', x: e.x, y: e.y }); }
   g.healPity++; // health canisters are rare: leaders always carry one, other jets about 1 in 12
   if (e.leader || Math.random() < (g.p.hp <= 1 ? 0.15 : 0.08) || g.healPity >= 14) { g.healPity = 0; g.pickups.push({ k: 'repair', x: clamp(e.x, 40 * U, W - 40 * U), y: e.y, ph: rnd(0, 6) }); if (!g.healSeen) { g.healSeen = true; pop(e.x, e.y + 40 * U, 'HEALTH DROP!'); } }
-  g.specialPity++; // specials are rare: most leaders carry one, other jets about 1 in 16, and one is guaranteed every 22 kills
-  if (Math.random() < (e.leader ? 0.6 : 0.06) || g.specialPity >= 22) { g.specialPity = 0; g.pickups.push({ k: 'special', x: clamp(e.x, 40 * U, W - 40 * U), y: e.y, ph: rnd(0, 6) }); }
+  chargeSpecial((e.leader ? 5 : 1) + (g.combo >= 5 ? 0.5 : 0), e); // combat charges your special: leaders and long combos fill it faster
   if (e.leader) setTimeout(() => state === 'play' && supplyDrop('Squadron leader down'), 900);
   mission('kills', g.kills); mission('combo', g.combo); mission('nohit', g.cleanKills);
   if (S.tut < 3 && g.kills === 1) { S.tut = 3; save(); hint('Nice shot! Grab fuel cans so you never run dry.', 3.5); }
@@ -320,7 +319,6 @@ function draw(dt) {
     const g = G, p = g.p; if (g.shake) cx.translate(rnd(-1, 1) * g.shake, rnd(-1, 1) * g.shake);
     for (const k of g.pickups) { if (k.k === 'coin') frameOf(ART.iron, 8, Math.floor(performance.now() / 90 + k.x * 0.1), k.x, k.y, (k.v > 1 ? 30 : 22) * U);
       else if (k.k === 'fuel') frameOf(ART.fuel, 8, Math.floor(performance.now() / 90 + k.x), k.x, k.y, 40 * U);
-      else if (k.k === 'special') drawCrate(k.x, k.y, k.ph);
       else frameOf(ART.heal, 20, Math.floor(performance.now() / 70 + k.ph * 3), k.x, k.y, 62 * U); }
     for (const q of g.parts) { const a = q.life / q.max; cx.globalAlpha = q.c === 'smoke' ? a * 0.5 : a; cx.fillStyle = q.c === 'smoke' ? '#e9f1ff' : q.c; const r = q.c === 'smoke' ? q.r * (2 - a) : q.r; cx.fillRect(q.x - r, q.y - r, r * 2, r * 2); } cx.globalAlpha = 1;
     for (const f of g.flares) { cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(f.x, f.y, 5 * U, 0, 7); cx.fill(); cx.globalAlpha = 0.35; cx.fillStyle = '#ffb703'; cx.beginPath(); cx.arc(f.x, f.y, 14 * U, 0, 7); cx.fill(); cx.globalAlpha = 1; }
@@ -367,20 +365,23 @@ const SPECIALS = [
   { k: 'rtb', name: 'Return to Base', short: 'RETURN TO BASE', desc: 'A chance to visit the upgrade menu' }];
 const SPEC = Object.fromEntries(SPECIALS.map(x => [x.k, x]));
 const SIX_T = 15, GHOST_T = 8;
-function gainSpecial(k) {
-  const g = G; SFX.up(); burst(k.x, k.y, 14, '#8fd0ff');
-  if (g.special) { earn(25); pop(k.x, k.y, `+25 iron (already carrying ${SPEC[g.special].name})`); return; }
-  const pick = SPECIALS[Math.floor(Math.random() * SPECIALS.length)];
-  g.special = pick.k; pop(k.x, k.y, pick.name.toUpperCase() + '!'); banner(`SPECIAL: ${pick.short}`);
-  if (!S.specialSeen) { S.specialSeen = true; save(); hint(`${pick.name}: ${pick.desc}. Tap CALL IN when you need it!`, 4.5); }
-  updSpecialBtn();
+const CHARGE_MAX = 14; // about 14 kills, or fewer with squadron leaders and long combos
+function pickSpecial(not) { const pool = SPECIALS.filter(x => x.k !== not); return pool[Math.floor(Math.random() * pool.length)].k; }
+const specialReady = () => !!(G && G.charge >= CHARGE_MAX);
+function chargeSpecial(n, at) {
+  const g = G, was = specialReady(); g.charge = Math.min(CHARGE_MAX, g.charge + n); updSpecialBtn();
+  if (!was && specialReady()) { SFX.up(); buzz(40); banner(`${SPEC[g.special].short} READY`); if (at) burst(g.p.x, g.p.y, 16, '#8fd0ff');
+    if (!S.specialSeen) { S.specialSeen = true; save(); hint(`${SPEC[g.special].name}: ${SPEC[g.special].desc}. Tap it to call it in!`, 4.5); } }
 }
-function updSpecialBtn() { const has = !!(G && G.special && state === 'play'); $('specialBtn').hidden = !has; if (has) $('specialName').textContent = SPEC[G.special].short; }
+function updSpecialBtn() { const on = !!(G && G.special && state === 'play'), b = $('specialBtn'); b.hidden = !on; if (!on) return;
+  const ready = specialReady(); b.classList.toggle('ready', ready); b.style.setProperty('--c', (G.charge / CHARGE_MAX * 100).toFixed(1) + '%');
+  $('specialName').textContent = SPEC[G.special].short; $('specialTop').textContent = ready ? 'CALL IN' : 'CHARGING';
+  b.setAttribute('aria-label', ready ? `Call in ${SPEC[G.special].name}` : `${SPEC[G.special].name} charging, ${Math.floor(G.charge / CHARGE_MAX * 100)} percent`); }
 // an allied jet: the player's own ship, painted blue
 function ally(x, y, vx, vy, extra = {}) { const a = { x, y, vx, vy, t: 0, life: 6, w: 70, ...extra }; G.allies.push(a); return a; }
 function useSpecial(force) {
-  if (!G || state !== 'play' || G.over) return; const g = G, p = g.p, k = force || g.special; if (!k) return;
-  g.special = null; g.specialsUsed++; updSpecialBtn(); tone(600, 0.12, 'square', 0.05, 400); setTimeout(() => tone(900, 0.15, 'square', 0.05, 300), 120); buzz(30);
+  if (!G || state !== 'play' || G.over) return; const g = G, p = g.p, k = force || g.special; if (!k || (!force && !specialReady())) return;
+  g.charge = 0; g.special = pickSpecial(k); g.specialsUsed++; updSpecialBtn(); tone(600, 0.12, 'square', 0.05, 400); setTimeout(() => tone(900, 0.15, 'square', 0.05, 300), 120); buzz(30);
   const nm = SPEC[k].short;
   if (k === 'six') { g.wing = ally(p.x - 90 * U, H + 80 * U, 0, 0, { kind: 'wing', life: SIX_T + 2, fire: 0.5, side: p.x > W / 2 ? -1 : 1 }); banner(`${nm}: WINGMAN INBOUND`); }
   else if (k === 'thunder') { for (const [i, fx] of [0.2, 0.5, 0.8].entries()) ally(fx * W, H + (110 + i * 60) * U, 0, -1250 * U, { kind: 'strafe', life: 2.4, w: 78, hits: new Set() }); banner(`${nm}!`); SFX.boom(); }
@@ -440,13 +441,6 @@ function drawAllies() {
   cx.restore();
   if (g.flash > 0) { cx.fillStyle = `rgba(255,255,255,${g.flash * 0.5})`; cx.fillRect(0, 0, W, H); }
 }
-function drawCrate(x, y, ph) { // a supply crate under a little parachute, with a radio star
-  const t = performance.now() / 1000, sw = Math.sin(t * 2 + ph) * 0.15; cx.save(); cx.translate(x, y); cx.rotate(sw);
-  cx.strokeStyle = '#ffffffcc'; cx.lineWidth = 1.5 * U; cx.beginPath(); cx.moveTo(-14 * U, -8 * U); cx.lineTo(-20 * U, -34 * U); cx.moveTo(14 * U, -8 * U); cx.lineTo(20 * U, -34 * U); cx.stroke();
-  cx.fillStyle = '#f4f7ff'; cx.beginPath(); cx.arc(0, -34 * U, 24 * U, Math.PI, 0); cx.fill(); cx.fillStyle = '#5fb2ff'; cx.beginPath(); cx.arc(0, -34 * U, 24 * U, Math.PI, Math.PI * 1.33); cx.lineTo(0, -34 * U); cx.fill(); cx.beginPath(); cx.arc(0, -34 * U, 24 * U, Math.PI * 1.66, 0); cx.lineTo(0, -34 * U); cx.fill();
-  const r = 15 * U; cx.fillStyle = '#1f5fd6'; cx.fillRect(-r, -r * 0.6, r * 2, r * 1.6); cx.strokeStyle = '#0a2a66'; cx.lineWidth = 2 * U; cx.strokeRect(-r, -r * 0.6, r * 2, r * 1.6);
-  cx.fillStyle = '#ffe066'; cx.font = `${16 * U}px "Pixel",monospace`; cx.textAlign = 'center'; cx.fillText('★', 0, r * 0.75);
-  cx.globalAlpha = 0.35 + 0.25 * Math.sin(t * 6); cx.strokeStyle = '#8fd0ff'; cx.lineWidth = 3 * U; cx.beginPath(); cx.arc(0, 0, 30 * U, 0, 7); cx.stroke(); cx.restore(); }
 
 /* ---------- HUD ---------- */
 let hudCache = {};
@@ -563,5 +557,5 @@ function frame(now) {
 }
 setInterval(() => { if (state === 'play') save(); }, 5000); // bank iron even if the app is closed mid-flight
 show('title'); requestAnimationFrame(frame);
-window.__checksix = { get G() { return G; }, get S() { return S; }, update, startRun, dropFlares, spawnEnemy, useSpecial, gainSpecial, SPECIALS, supplyDrop, get state() { return state; } }; // used by the automated tests
+window.__checksix = { get G() { return G; }, get S() { return S; }, update, startRun, dropFlares, spawnEnemy, useSpecial, chargeSpecial, CHARGE_MAX, SPECIALS, supplyDrop, get state() { return state; } }; // used by the automated tests
 }

@@ -12,3 +12,4 @@ v0.56.2 Check Six: the opening is tougher (missile jets and a second jet arrive 
 v0.56.3 Check Six: new HUD art (distance, iron, fuel, health bar, flares, and a Pilot button that pauses).
 
 v0.57.0 Guides and info pages: /guides/check-six/ (how to play) and /guides/check-six/ships/ (ships, upgrades, jet levels) with game screenshots in assets/check-six/, plus /privacy/ and /contact/. Built by tools/pages.py (edit the text there and rerun). Check Six section on the home page has a screenshot strip and guide links; footer links on every page. All added to sitemap.xml.
+v0.58.0 - About page, FeroPalette guide with screenshots, News page with Check Six development notes, footer links, sitemap.

@@ -39,3 +39,4 @@ table.stats{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}t
 .guidecards{margin-top:8px}
 @media(max-width:760px){.split{grid-template-columns:minmax(0,1fr);gap:0}.split .shot{max-width:280px;margin:16px auto 0}.shots.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.shipgrid{grid-template-columns:minmax(0,1fr)}.evo{grid-template-columns:repeat(3,minmax(0,1fr))}.guidetabs .playlink{margin-left:0}.toc{padding:16px}.shotstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.footlinks{margin-left:0;flex-basis:100%}.doc>.shot{margin-inline:auto}}
 @media(max-width:760px){nav.guidetabs{display:flex;order:0;flex-basis:auto;gap:8px}nav.guidetabs a{width:auto;padding:7px 12px;font-size:14px}}
+.shot.wide{max-width:none;margin:22px 0 8px}.shot.wide img{border-radius:14px;background:#151a1f}.notes li strong{color:var(--text)}

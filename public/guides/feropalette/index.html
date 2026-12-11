@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FeroPalette guide: free pixel art palette and shading toolkit | FeroForge</title><meta name="description" content="How to use FeroPalette, FeroForge's free pixel art color toolkit: palettes and ramps, master game palettes, gradients, shading practice, sprite recoloring and accessibility checks."><link rel="canonical" href="https://feroforge.com/guides/feropalette/">
+<meta property="og:title" content="FeroPalette guide: free pixel art palette and shading toolkit | FeroForge"><meta property="og:description" content="How to use FeroPalette, FeroForge's free pixel art color toolkit: palettes and ramps, master game palettes, gradients, shading practice, sprite recoloring and accessibility checks."><meta property="og:type" content="article">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#080b09"><link rel="stylesheet" href="/style.css"></head>
+<body class="docpage"><header><a class="brand" href="/"><img src="/assets/emblem.webp" alt=""><strong>Fero<span>Forge</span></strong></a><nav aria-label="Main navigation"><a href="/#home">Home</a><a href="/#colonial">Colonial Companions</a><a href="/#checksix">Check Six</a><a href="/#palette">FeroPalette</a><a href="/about/">About</a></nav><a class="social" href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer" aria-label="FeroForge on X">𝕏</a></header>
+<main class="doc">
+<nav class="guidetabs" aria-label="FeroPalette"><a href="/guides/feropalette/" aria-current="page">Guide</a><a href="/feropalette/" class="playlink">Open FeroPalette ↗</a></nav>
+<div class="eyebrow">FEROPALETTE · GUIDE</div>
+<h1>FeroPalette: a free pixel art color toolkit</h1>
+<p class="lead">FeroPalette helps you choose colors for pixel art and game projects. Build palettes and shading ramps, generate a coordinated palette for a whole game, study how light falls on simple shapes, recolor sprites, and check your colors for contrast and color vision differences. It's free, needs no account, and runs entirely in your browser.</p>
+<p class="byline">By FeroForge · Updated December 10, 2026 · About a 7 minute read</p>
+
+<div class="toc"><strong>On this page</strong><a href="#basics">Color ramps in a nutshell</a><a href="#palette">Palette Studio</a><a href="#master">Master Palette Studio</a><a href="#gradient">Gradient Studio</a><a href="#shading">Shading Studio</a><a href="#library">Palette Library</a><a href="#sprite">Sprite Studio</a><a href="#preview">Preview &amp; Accessibility</a><a href="#projects">Saving and exporting</a><a href="#workflow">A simple workflow</a></div>
+
+<h2 id="basics">Color ramps in a nutshell</h2>
+<p>Most pixel art palettes are built from <strong>ramps</strong>: short rows of colors that run from dark to light, like the shades of a red apple from its shadow to its shine. A sprite usually uses a few ramps, one each for skin, clothes, metal and so on.</p>
+<p>Good ramps have three things going for them. The steps between shades are clear, so shading reads well at small sizes. The darkest and lightest colors are far enough apart to give real contrast. And the hue shifts slightly along the ramp, usually toward warmer colors in the light and cooler colors in the shadow, which looks far more natural than simply adding black or white. FeroPalette's tools are built around these ideas.</p>
+
+<h2 id="palette">Palette Studio</h2>
+<p>Palette Studio is where most palettes start. Choose how to begin:</p>
+<ul>
+<li><strong>One Color:</strong> pick a key color and a color harmony (analogous, complementary, triadic, split complementary, monochrome or tetradic), choose how many ramps you want, and press <em>Build palette</em>.</li>
+<li><strong>From Image:</strong> pull colors from a picture you like.</li>
+<li><strong>HEX Codes:</strong> paste colors you already have and build ramps around them.</li>
+</ul>
+<p>Select any ramp to fine-tune it with sliders: the number of steps, the <strong>hue shift</strong> from shadow to highlight, how dark the darkest shade and how light the lightest shade are, the saturation, and how much the colors fade at the ends. FeroPalette shows the ramp's contrast ratio and whether its shades rise evenly in brightness.</p>
+<figure class="shot wide"><img src="/assets/feropalette/palette-studio.webp" alt="Palette Studio showing five color ramps, sliders and shading spheres" width="1200" height="720" loading="lazy"><figcaption>Palette Studio: five ramps built from one key color, with the selected ramp's sliders on the right.</figcaption></figure>
+<p>Below the ramps, the same colors are shown on shading spheres, a small pixel scene and pixel lettering, so you can judge them in use rather than as swatches. <em>Value check (grey)</em> shows the palette in greyscale, the quickest way to spot two shades that are too close together. The <strong>Palette intelligence</strong> panel previews warmer, cooler, lighter, darker or more muted versions of a ramp, flags unusually large gaps between shades, and points out repeated colors.</p>
+
+<h2 id="master">Master Palette Studio</h2>
+<p>Need colors for a whole game rather than one sprite? Master Palette Studio generates a complete palette with eight coordinated color families and 32 to 128 colors. Describe your game with a genre (fantasy, horror, cozy simulation, cyberpunk and more), a theme (forest, desert, space, colonial town, dungeon and others), a character type, a mood and an art style, then press <em>Generate master palette</em>. <em>Variation</em> gives you another take on the same brief.</p>
+<p>If you already have a few colors you love, switch to <strong>Base Colors</strong>. FeroPalette keeps your anchor colors and fills the rest of the palette with colors that work with them.</p>
+<figure class="shot wide"><img src="/assets/feropalette/master-palette.webp" alt="Master Palette Studio with genre, theme and mood options and a 32-color result" width="1200" height="720" loading="lazy"><figcaption>A 32-color fantasy forest palette, previewed on a pixel scene.</figcaption></figure>
+
+<h2 id="gradient">Gradient Studio</h2>
+<p>For a quick gradient, choose one base color, how many colors you want and a direction: lighter, darker, more or less saturated, or rotating the hue either way. The strength slider controls how far the gradient travels. Open <em>Advanced gradient controls</em> for finer control, or send the result straight to Palette Studio.</p>
+<figure class="shot wide"><img src="/assets/feropalette/gradient.webp" alt="Gradient Studio making six orange shades from one color" width="1200" height="469" loading="lazy"><figcaption>Six shades from a single orange, heading lighter.</figcaption></figure>
+
+<h2 id="shading">Shading Studio</h2>
+<p>Shading Studio is a lighting practice space. Pick a shape (sphere, cube, cylinder, cone, torus, pyramid, vase or barrel), a material (matte, metal or fabric) and a resolution, then drag around the preview to move the light. Watch how the highlight and the shadow edge move.</p>
+<p>Three modes show different techniques. <strong>Hard</strong> uses clean bands of your ramp colors, <strong>Dither</strong> blends neighboring shades with checkered pixels, and <strong>Smooth</strong> blends freely for comparison. Hard and dither use only your ramp's colors, just like real pixel art. <em>Practice / reveal</em> lets you guess where the light is before checking, and you can export the result as a reference image. Nothing here changes your active palette.</p>
+<figure class="shot wide"><img src="/assets/feropalette/shading.webp" alt="Shading Studio lighting a purple pixel sphere" width="1200" height="720" loading="lazy"><figcaption>A 48-pixel sphere lit from the top left with six shades.</figcaption></figure>
+
+<h2 id="library">Palette Library</h2>
+<p>The library holds over 500 ready-made palettes for materials, themes and moods, from campfire and blue flame to oak, pine and ocean. Search by name or material, sort by quality, and hide near-duplicates. Star the ones you like to find them again later, copy their HEX codes, or open them in Palette Studio to adapt them.</p>
+<p>Each palette shows a <strong>quality estimate</strong> out of 100. It measures how wide the range from dark to light is and how well separated the shades are, not whether the colors are beautiful. That part is up to you.</p>
+<figure class="shot wide"><img src="/assets/feropalette/library.webp" alt="The palette library showing flame and wood palettes on shaded spheres" width="1200" height="720" loading="lazy"><figcaption>The library: every palette is shown on a shaded sphere so you can see it as a material.</figcaption></figure>
+
+<h2 id="sprite">Sprite Studio</h2>
+<p>Sprite Studio works on your own artwork. Upload a PNG (best for sprites with transparency), JPEG or WebP, or try the robot or candle sample. It has four modes:</p>
+<ul>
+<li><strong>Recolor:</strong> try a new palette on the whole sprite, or change individual colors. Dark outlines can be protected so they stay dark.</li>
+<li><strong>Color Fixer:</strong> clean up art by merging similar shades and adjusting saturation, contrast and hue, either across the sprite or for one color family. It can also even out the spacing in shading ramps and remove stray single pixels.</li>
+<li><strong>Palette Match:</strong> map a sprite to a shared palette so it fits with the rest of your game's art.</li>
+<li><strong>Batch Processing:</strong> apply the same palette match or cleanup to many images at once and download them all as a ZIP. Every image keeps its size and transparency.</li>
+</ul>
+<p>The original and the result are shown side by side, with undo, redo and zoom. Your original is never changed; you export the result as a new PNG.</p>
+<figure class="shot wide"><img src="/assets/feropalette/sprite.webp" alt="Sprite Studio with the robot sample shown before and after recoloring" width="1200" height="720" loading="lazy"><figcaption>Sprite Studio with the robot sample loaded and a set of palettes to try.</figcaption></figure>
+
+<h2 id="preview">Preview &amp; Accessibility</h2>
+<p>Before you commit to a palette, see it in action. This page paints your colors onto sample scenes (a landscape, a village, a space station, a forest, or a character with equipment) in day, dusk or night lighting. You choose which of your colors are used for outlines, shadows, ground, midtones, accents and highlights.</p>
+<p>It also checks your text colors against the widely used WCAG contrast guidelines, and simulates three common types of color blindness (protanopia, deuteranopia and tritanopia) plus greyscale. The simulations are approximate, so treat them as a helpful check rather than a guarantee. You can also import GIMP or Aseprite palette files here and compare two palettes to see which colors they share.</p>
+<figure class="shot wide"><img src="/assets/feropalette/preview.webp" alt="A pixel landscape painted with the active palette, with color vision and lighting options" width="1200" height="720" loading="lazy"><figcaption>Your palette on a sample landscape, with color vision and lighting options above it.</figcaption></figure>
+
+<h2 id="projects">Saving and exporting</h2>
+<p>Export from Palette Studio as a list of HEX codes, a <strong>GPL</strong> file for Aseprite or GIMP, the <strong>Lospec</strong> HEX format, <strong>JSON</strong> for code, or a <strong>PNG</strong> of the ramps for any art program.</p>
+<p>On the <strong>Projects</strong> page you can save named palettes and come back to them later. They're stored in your own browser, on your own device. Nothing is uploaded, and images you open in Sprite Studio are processed on your device too. Because clearing your browser data would delete saved projects, use <em>Export project backup</em> to keep a copy, and <em>Import project backup</em> to restore it, even on another computer.</p>
+
+<h2 id="workflow">A simple workflow</h2>
+<ol>
+<li>Start in <strong>Master Palette Studio</strong> with your game's genre and mood, or in <strong>Palette Studio</strong> from one key color.</li>
+<li>Tidy each ramp: check it with <em>Value check (grey)</em> and adjust the hue shift until the shadows and highlights feel natural.</li>
+<li>Practice shading with those ramps in <strong>Shading Studio</strong>.</li>
+<li>Test everything in <strong>Preview &amp; Accessibility</strong>, especially the text and UI colors.</li>
+<li>Bring older art in line with <strong>Palette Match</strong> in Sprite Studio.</li>
+<li>Export a GPL file for your art program and save a project backup.</li>
+</ol>
+<div class="cta"><a class="btn" href="/feropalette/">Open FeroPalette</a><a href="/#palette">Back to FeroPalette on the home page →</a></div>
+</main><footer><img src="/assets/emblem.webp" alt=""><span>© 2026 FeroForge · v0.58.0</span><span class="footlinks"><a href="/about/">About</a><a href="/guides/check-six/">Check Six guide</a><a href="/guides/feropalette/">FeroPalette guide</a><a href="/news/">News</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer">𝕏 @FeroForge</a></span></footer></body></html>

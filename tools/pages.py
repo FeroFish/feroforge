@@ -7,17 +7,17 @@ Edit the page text below, then run:  python3 tools/pages.py
 from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parent.parent / "public"
-VERSION = "v0.57.0"
+VERSION = "v0.58.0"
 
 HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="https://feroforge.com{path}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="article">{og_image}
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="theme-color" content="#080b09"><link rel="stylesheet" href="/style.css"></head>
-<body class="docpage"><header><a class="brand" href="/"><img src="/assets/emblem.webp" alt=""><strong>Fero<span>Forge</span></strong></a><nav aria-label="Main navigation"><a href="/#home">Home</a><a href="/#colonial">Colonial Companions</a><a href="/#checksix"{cs}>Check Six</a><a href="/#palette">FeroPalette</a><a href="/#about">About</a></nav><a class="social" href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer" aria-label="FeroForge on X">𝕏</a></header>
+<body class="docpage"><header><a class="brand" href="/"><img src="/assets/emblem.webp" alt=""><strong>Fero<span>Forge</span></strong></a><nav aria-label="Main navigation"><a href="/#home">Home</a><a href="/#colonial">Colonial Companions</a><a href="/#checksix"{cs}>Check Six</a><a href="/#palette">FeroPalette</a><a href="/about/">About</a></nav><a class="social" href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer" aria-label="FeroForge on X">𝕏</a></header>
 <main class="doc">"""
 
-FOOT = """</main><footer><img src="/assets/emblem.webp" alt=""><span>© 2026 FeroForge · {version}</span><span class="footlinks"><a href="/guides/check-six/">Check Six guide</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer">𝕏 @FeroForge</a></span></footer></body></html>
+FOOT = """</main><footer><img src="/assets/emblem.webp" alt=""><span>© 2026 FeroForge · {version}</span><span class="footlinks"><a href="/about/">About</a><a href="/guides/check-six/">Check Six guide</a><a href="/guides/feropalette/">FeroPalette guide</a><a href="/news/">News</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer">𝕏 @FeroForge</a></span></footer></body></html>
 """
 
 CS_TABS = """<nav class="guidetabs" aria-label="Check Six guides"><a href="/guides/check-six/"{a}>How to play</a><a href="/guides/check-six/ships/"{b}>Ships &amp; upgrades</a><a href="/check-six/" class="playlink">Play Check Six ↗</a></nav>"""
@@ -36,6 +36,11 @@ def page(path, title, desc, body, section=False, og=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
     print("wrote", out.relative_to(PUBLIC))
+
+
+def wide(name, alt, caption, w=1200, h=720):
+    return (f'<figure class="shot wide"><img src="/assets/feropalette/{name}.webp" alt="{alt}" width="{w}" height="{h}" loading="lazy">'
+            f'<figcaption>{caption}</figcaption></figure>')
 
 
 def pips(n):
@@ -289,6 +294,179 @@ contact = """
 <h2>Reporting a bug</h2>
 <p>It helps a lot to know which game you were playing, what device and browser you were using, and what happened just before the problem. A screenshot is always welcome.</p>
 <h2>About FeroForge</h2>
-<p>FeroForge is an independent game studio making games and tools for players and creators. Read more on our <a href="/#about">About page</a>.</p>
+<p>FeroForge is an independent game studio making games and tools for players and creators. Read more on our <a href="/about/">About page</a>.</p>
 """
 page("/contact/", "Contact | FeroForge", "How to get in touch with FeroForge about our games and tools.", contact)
+
+# ---------------------------------------------------------------------------
+# About
+# ---------------------------------------------------------------------------
+about = """
+<div class="eyebrow">ABOUT US</div>
+<h1>About FeroForge</h1>
+<p class="lead">FeroForge is an independent game studio. We make games we'd want to play ourselves, and free tools that make game development a little easier for everyone else.</p>
+
+<h2>What we make</h2>
+<div class="cards">
+<a class="tile" href="/#home"><div class="eyebrow">COZY · IN DEVELOPMENT</div><strong>Colonial Companions</strong><small>A cozy colonial-era companion game. Care for George, cook, garden, fish and make a home. Play it free in your browser.</small></a>
+<a class="tile" href="/#checksix"><div class="eyebrow">ARCADE · EARLY PREVIEW</div><strong>Check Six</strong><small>An endless jet dogfight built for phones. Shake the fighters on your tail, beat their missiles and get behind them.</small></a>
+<a class="tile" href="/guides/feropalette/"><div class="eyebrow">FREE CREATOR TOOL</div><strong>FeroPalette</strong><small>A pixel art color toolkit: build palettes and ramps, study shading, recolor sprites and check accessibility.</small></a>
+</div>
+<p>We're also working on our next game, a colony survival game that mixes base building, resource management and tower defense. You'll hear about it here first.</p>
+
+<h2>Why we do it</h2>
+<p>Independent developers, especially solo creators, have to be programmer, artist, designer and marketer all at once. A lot of time disappears into fighting tools instead of making the game. We want to cut those obstacles down with tools that are quick to learn, resources that are easy to find, and game assets that are affordable and well made.</p>
+<p>We also believe games should be fun above everything else, and that the process of making them should be too. Everything we build starts from that idea.</p>
+
+<h2>How we work</h2>
+<ul>
+<li><strong>Every game gets its own art.</strong> Characters, backgrounds and animations are made for each project, then tuned in the game until they feel right.</li>
+<li><strong>Everything plays in your browser.</strong> No downloads, no installers and no accounts. Open a page and play.</li>
+<li><strong>We build in the open.</strong> Our games go up early so players can try them while they grow. Development notes on our <a href="/news/">News page</a> and on X show what's changing and why.</li>
+<li><strong>We respect your privacy.</strong> We don't run trackers or collect personal information, and your game progress stays on your own device. Our <a href="/privacy/">privacy policy</a> explains this in plain language.</li>
+<li><strong>Transparency comes first.</strong> If we ever add something like optional ads to a game, we'll say so up front, explain how it works and let you choose. We will never trick anyone.</li>
+</ul>
+
+<h2>What we value</h2>
+<div class="values"><article>Entertainment first</article><article>Accessibility</article><article>Independent creators</article><article>Respect for your time</article><article>Fair pricing</article><article>Creative freedom</article></div>
+
+<h2>Say hello</h2>
+<p>We love hearing from players and fellow developers. Email <a href="mailto:feroforge@outlook.com">feroforge@outlook.com</a>, follow <a href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer">@FeroForge on X</a>, or see all the ways to reach us on the <a href="/contact/">Contact page</a>.</p>
+"""
+page("/about/", "About FeroForge | Independent game studio",
+     "FeroForge is an independent game studio making browser games like Colonial Companions and Check Six, and free creator tools like FeroPalette.", about)
+
+
+# ---------------------------------------------------------------------------
+# FeroPalette guide
+# ---------------------------------------------------------------------------
+fp = f"""
+<nav class="guidetabs" aria-label="FeroPalette"><a href="/guides/feropalette/" aria-current="page">Guide</a><a href="/feropalette/" class="playlink">Open FeroPalette ↗</a></nav>
+<div class="eyebrow">FEROPALETTE · GUIDE</div>
+<h1>FeroPalette: a free pixel art color toolkit</h1>
+<p class="lead">FeroPalette helps you choose colors for pixel art and game projects. Build palettes and shading ramps, generate a coordinated palette for a whole game, study how light falls on simple shapes, recolor sprites, and check your colors for contrast and color vision differences. It's free, needs no account, and runs entirely in your browser.</p>
+<p class="byline">By FeroForge · Updated December 10, 2026 · About a 7 minute read</p>
+
+<div class="toc"><strong>On this page</strong><a href="#basics">Color ramps in a nutshell</a><a href="#palette">Palette Studio</a><a href="#master">Master Palette Studio</a><a href="#gradient">Gradient Studio</a><a href="#shading">Shading Studio</a><a href="#library">Palette Library</a><a href="#sprite">Sprite Studio</a><a href="#preview">Preview &amp; Accessibility</a><a href="#projects">Saving and exporting</a><a href="#workflow">A simple workflow</a></div>
+
+<h2 id="basics">Color ramps in a nutshell</h2>
+<p>Most pixel art palettes are built from <strong>ramps</strong>: short rows of colors that run from dark to light, like the shades of a red apple from its shadow to its shine. A sprite usually uses a few ramps, one each for skin, clothes, metal and so on.</p>
+<p>Good ramps have three things going for them. The steps between shades are clear, so shading reads well at small sizes. The darkest and lightest colors are far enough apart to give real contrast. And the hue shifts slightly along the ramp, usually toward warmer colors in the light and cooler colors in the shadow, which looks far more natural than simply adding black or white. FeroPalette's tools are built around these ideas.</p>
+
+<h2 id="palette">Palette Studio</h2>
+<p>Palette Studio is where most palettes start. Choose how to begin:</p>
+<ul>
+<li><strong>One Color:</strong> pick a key color and a color harmony (analogous, complementary, triadic, split complementary, monochrome or tetradic), choose how many ramps you want, and press <em>Build palette</em>.</li>
+<li><strong>From Image:</strong> pull colors from a picture you like.</li>
+<li><strong>HEX Codes:</strong> paste colors you already have and build ramps around them.</li>
+</ul>
+<p>Select any ramp to fine-tune it with sliders: the number of steps, the <strong>hue shift</strong> from shadow to highlight, how dark the darkest shade and how light the lightest shade are, the saturation, and how much the colors fade at the ends. FeroPalette shows the ramp's contrast ratio and whether its shades rise evenly in brightness.</p>
+{wide("palette-studio", "Palette Studio showing five color ramps, sliders and shading spheres", "Palette Studio: five ramps built from one key color, with the selected ramp's sliders on the right.")}
+<p>Below the ramps, the same colors are shown on shading spheres, a small pixel scene and pixel lettering, so you can judge them in use rather than as swatches. <em>Value check (grey)</em> shows the palette in greyscale, the quickest way to spot two shades that are too close together. The <strong>Palette intelligence</strong> panel previews warmer, cooler, lighter, darker or more muted versions of a ramp, flags unusually large gaps between shades, and points out repeated colors.</p>
+
+<h2 id="master">Master Palette Studio</h2>
+<p>Need colors for a whole game rather than one sprite? Master Palette Studio generates a complete palette with eight coordinated color families and 32 to 128 colors. Describe your game with a genre (fantasy, horror, cozy simulation, cyberpunk and more), a theme (forest, desert, space, colonial town, dungeon and others), a character type, a mood and an art style, then press <em>Generate master palette</em>. <em>Variation</em> gives you another take on the same brief.</p>
+<p>If you already have a few colors you love, switch to <strong>Base Colors</strong>. FeroPalette keeps your anchor colors and fills the rest of the palette with colors that work with them.</p>
+{wide("master-palette", "Master Palette Studio with genre, theme and mood options and a 32-color result", "A 32-color fantasy forest palette, previewed on a pixel scene.")}
+
+<h2 id="gradient">Gradient Studio</h2>
+<p>For a quick gradient, choose one base color, how many colors you want and a direction: lighter, darker, more or less saturated, or rotating the hue either way. The strength slider controls how far the gradient travels. Open <em>Advanced gradient controls</em> for finer control, or send the result straight to Palette Studio.</p>
+{wide("gradient", "Gradient Studio making six orange shades from one color", "Six shades from a single orange, heading lighter.", 1200, 469)}
+
+<h2 id="shading">Shading Studio</h2>
+<p>Shading Studio is a lighting practice space. Pick a shape (sphere, cube, cylinder, cone, torus, pyramid, vase or barrel), a material (matte, metal or fabric) and a resolution, then drag around the preview to move the light. Watch how the highlight and the shadow edge move.</p>
+<p>Three modes show different techniques. <strong>Hard</strong> uses clean bands of your ramp colors, <strong>Dither</strong> blends neighboring shades with checkered pixels, and <strong>Smooth</strong> blends freely for comparison. Hard and dither use only your ramp's colors, just like real pixel art. <em>Practice / reveal</em> lets you guess where the light is before checking, and you can export the result as a reference image. Nothing here changes your active palette.</p>
+{wide("shading", "Shading Studio lighting a purple pixel sphere", "A 48-pixel sphere lit from the top left with six shades.")}
+
+<h2 id="library">Palette Library</h2>
+<p>The library holds over 500 ready-made palettes for materials, themes and moods, from campfire and blue flame to oak, pine and ocean. Search by name or material, sort by quality, and hide near-duplicates. Star the ones you like to find them again later, copy their HEX codes, or open them in Palette Studio to adapt them.</p>
+<p>Each palette shows a <strong>quality estimate</strong> out of 100. It measures how wide the range from dark to light is and how well separated the shades are, not whether the colors are beautiful. That part is up to you.</p>
+{wide("library", "The palette library showing flame and wood palettes on shaded spheres", "The library: every palette is shown on a shaded sphere so you can see it as a material.")}
+
+<h2 id="sprite">Sprite Studio</h2>
+<p>Sprite Studio works on your own artwork. Upload a PNG (best for sprites with transparency), JPEG or WebP, or try the robot or candle sample. It has four modes:</p>
+<ul>
+<li><strong>Recolor:</strong> try a new palette on the whole sprite, or change individual colors. Dark outlines can be protected so they stay dark.</li>
+<li><strong>Color Fixer:</strong> clean up art by merging similar shades and adjusting saturation, contrast and hue, either across the sprite or for one color family. It can also even out the spacing in shading ramps and remove stray single pixels.</li>
+<li><strong>Palette Match:</strong> map a sprite to a shared palette so it fits with the rest of your game's art.</li>
+<li><strong>Batch Processing:</strong> apply the same palette match or cleanup to many images at once and download them all as a ZIP. Every image keeps its size and transparency.</li>
+</ul>
+<p>The original and the result are shown side by side, with undo, redo and zoom. Your original is never changed; you export the result as a new PNG.</p>
+{wide("sprite", "Sprite Studio with the robot sample shown before and after recoloring", "Sprite Studio with the robot sample loaded and a set of palettes to try.")}
+
+<h2 id="preview">Preview &amp; Accessibility</h2>
+<p>Before you commit to a palette, see it in action. This page paints your colors onto sample scenes (a landscape, a village, a space station, a forest, or a character with equipment) in day, dusk or night lighting. You choose which of your colors are used for outlines, shadows, ground, midtones, accents and highlights.</p>
+<p>It also checks your text colors against the widely used WCAG contrast guidelines, and simulates three common types of color blindness (protanopia, deuteranopia and tritanopia) plus greyscale. The simulations are approximate, so treat them as a helpful check rather than a guarantee. You can also import GIMP or Aseprite palette files here and compare two palettes to see which colors they share.</p>
+{wide("preview", "A pixel landscape painted with the active palette, with color vision and lighting options", "Your palette on a sample landscape, with color vision and lighting options above it.")}
+
+<h2 id="projects">Saving and exporting</h2>
+<p>Export from Palette Studio as a list of HEX codes, a <strong>GPL</strong> file for Aseprite or GIMP, the <strong>Lospec</strong> HEX format, <strong>JSON</strong> for code, or a <strong>PNG</strong> of the ramps for any art program.</p>
+<p>On the <strong>Projects</strong> page you can save named palettes and come back to them later. They're stored in your own browser, on your own device. Nothing is uploaded, and images you open in Sprite Studio are processed on your device too. Because clearing your browser data would delete saved projects, use <em>Export project backup</em> to keep a copy, and <em>Import project backup</em> to restore it, even on another computer.</p>
+
+<h2 id="workflow">A simple workflow</h2>
+<ol>
+<li>Start in <strong>Master Palette Studio</strong> with your game's genre and mood, or in <strong>Palette Studio</strong> from one key color.</li>
+<li>Tidy each ramp: check it with <em>Value check (grey)</em> and adjust the hue shift until the shadows and highlights feel natural.</li>
+<li>Practice shading with those ramps in <strong>Shading Studio</strong>.</li>
+<li>Test everything in <strong>Preview &amp; Accessibility</strong>, especially the text and UI colors.</li>
+<li>Bring older art in line with <strong>Palette Match</strong> in Sprite Studio.</li>
+<li>Export a GPL file for your art program and save a project backup.</li>
+</ol>
+<div class="cta"><a class="btn" href="/feropalette/">Open FeroPalette</a><a href="/#palette">Back to FeroPalette on the home page →</a></div>
+"""
+page("/guides/feropalette/", "FeroPalette guide: free pixel art palette and shading toolkit | FeroForge",
+     "How to use FeroPalette, FeroForge's free pixel art color toolkit: palettes and ramps, master game palettes, gradients, shading practice, sprite recoloring and accessibility checks.", fp)
+
+
+# ---------------------------------------------------------------------------
+# News / development notes
+# ---------------------------------------------------------------------------
+news = """
+<div class="eyebrow">NEWS</div>
+<h1>News &amp; development notes</h1>
+<p class="lead">What we're working on and what's changed in our games. For Colonial Companions, see the <a href="/#colonial">development journal</a>.</p>
+<div class="cards">
+<a class="tile" href="/news/check-six-flight-update/"><div class="eyebrow">CHECK SIX · DECEMBER 10, 2026</div><strong>Smoother dogfights, health drops and a new cockpit</strong><small>The biggest Check Six update so far: reworked flying, a proper overshoot, health canisters, a tougher opening, full screen on phones and a brand new HUD.</small></a>
+</div>
+"""
+page("/news/", "News and development notes | FeroForge",
+     "News and development notes from FeroForge: updates to Check Six, Colonial Companions and FeroPalette.", news)
+
+post = """
+<nav class="guidetabs" aria-label="Check Six"><a href="/news/">← All news</a><a href="/guides/check-six/">How to play</a><a href="/check-six/" class="playlink">Play Check Six ↗</a></nav>
+<div class="eyebrow">CHECK SIX · DEVELOPMENT NOTES</div>
+<h1>Smoother dogfights, health drops and a new cockpit</h1>
+<p class="byline">By FeroForge · December 10, 2026 · About a 4 minute read</p>
+<p class="lead">Check Six was fun from the start, but the fights felt stiff. This update was all about how the jet feels in your hands, plus a few things players kept asking for. Here's what changed and why.</p>
+
+<h2>Flying with momentum</h2>
+<p>Before, your jet went exactly where your finger went. It was precise, but it felt like dragging a sticker around the screen. Now the jet has momentum: it speeds up and slows down smoothly, and it banks into turns. Pushing up opens the throttle, with speed lines streaming past, and pulling down brakes, with puffs from the airbrakes. The jet still answers quickly, but it finally feels like it has weight.</p>
+
+<h2>A real overshoot</h2>
+<p>The heart of Check Six is the overshoot: brake hard so the enemy behind you flies past, then shoot them down. That moment used to be easy to miss. Now, when an enemy overshoots, it's held in yellow brackets for a short window, and time slows down briefly so you can react. Kill it inside the window and you get a <strong>REVERSAL</strong> bonus worth 25% more iron. The window gets shorter as the fight gets harder, so it stays a skill to master.</p>
+
+<h2>Shots that land</h2>
+<p>Your guns now get a gentle aim assist, nudging bullets toward an enemy that's nearly lined up. Hits show sparks and play a sound, and a solid hit pauses the action for a split second so you feel it connect. Behind the scenes, the game now checks collisions many more times each second, so fast bullets no longer pass through enemies.</p>
+
+<h2>Health canisters</h2>
+<p>Shot-down enemies sometimes drop a health canister that drifts down the screen. Fly through it to repair one point of damage. Canisters are rare, a little more likely when you're down to your last point of health, and squadron leaders always drop one. If you're already at full health, a canister gives you iron instead, so it's never wasted.</p>
+
+<h2>A tougher first few minutes</h2>
+<p>The opening was too easy: players cruised until the first squadron leader showed up. Enemies now arrive sooner, more of them can be on screen early, and they start shooting a little earlier. The extra pressure fades out after the first few minutes, so later stages play the same as before.</p>
+
+<h2>Full screen on phones</h2>
+<p>On phones, Check Six now switches to full screen and stays upright when you start flying, so the browser's bars don't eat into the sky. On iPhone, where websites can't go full screen, the game shows how to add it to your home screen for the same effect.</p>
+
+<h2>A new cockpit display</h2>
+<p>The heads-up display has been redrawn as a single cockpit panel showing your distance, iron, fuel cells, health cells and flares. The pilot button on the panel pauses the game.</p>
+
+<h2>Faster and more private</h2>
+<p>The game's fonts used to load from an outside service. They're now stored on FeroForge itself, so the game loads without contacting anyone else. Check Six still has no accounts, no tracking and no cookies. Your progress is saved only on your own device.</p>
+
+<h2>What's next</h2>
+<p>We're watching how the new opening feels and tuning the balance as players fly more. If something feels off, or you find a bug, <a href="/contact/">let us know</a>. For tips on all of the above, read the <a href="/guides/check-six/">how-to-play guide</a>.</p>
+<div class="cta"><a class="btn" href="/check-six/">Play Check Six</a><a href="/news/">← All news</a></div>
+"""
+page("/news/check-six-flight-update/", "Check Six update: smoother dogfights, health drops and a new cockpit | FeroForge",
+     "What's new in Check Six: momentum flying, a real overshoot with slow motion, aim assist, health canisters, a tougher opening, full screen on phones and a new HUD.", post, section=True, og="dogfight")
+

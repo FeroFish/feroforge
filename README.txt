@@ -10,3 +10,5 @@ v0.56.1 Check Six full screen: on phones the game goes full screen on the first 
 v0.56.2 Check Six: the opening is tougher (missile jets and a second jet arrive sooner, the first jets fire a bit more), easing back to the old curve after the first few minutes.
 
 v0.56.3 Check Six: new HUD art (distance, iron, fuel, health bar, flares, and a Pilot button that pauses).
+
+v0.57.0 Guides and info pages: /guides/check-six/ (how to play) and /guides/check-six/ships/ (ships, upgrades, jet levels) with game screenshots in assets/check-six/, plus /privacy/ and /contact/. Built by tools/pages.py (edit the text there and rerun). Check Six section on the home page has a screenshot strip and guide links; footer links on every page. All added to sitemap.xml.

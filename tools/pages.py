@@ -91,7 +91,7 @@ guide = CS_TABS.format(a=' aria-current="page"', b="") + f"""
 <p>Some enemy jets carry heat-seeking missiles, and they start showing up after your first few kills. A missile launch is never a surprise:</p>
 <ul><li><strong>Lock-on:</strong> red brackets close around your jet, with rising beeps, for about a second before the missile fires.</li>
 <li><strong>Launch:</strong> the screen warns "MISSILE! FLARE OR ROLL". Missiles leave the rail slowly and speed up, so you have a moment to react.</li>
-<li><strong>Flares:</strong> tap to drop a spread of flares. Any missile that's chasing you swaps to the flares and stays fooled. You carry a few flares and they slowly reload one at a time.</li></ul>
+<li><strong>Flares:</strong> tap to drop a spread of flares. Any missile that's chasing you swaps to the flares and stays fooled. You carry a few flares and they reload one at a time. Shooting down a squadron leader gives you two flares back.</li></ul>
 <p>Timing matters more than spamming. Flares only fool missiles that are already in the air, so dropping them during the lock-on wastes them. Wait for the launch warning, then drop them. Each missile you decoy counts toward missions.</p>
 <p>A missile hit costs two hit points (three if you fly the Viper), so missiles are the main thing that ends flights early.</p>
 </div>{shot("missile-flares", "Two missiles chase the player toward a spread of flares", "Two missiles launched. Flares out, and they're already turning away.")}</section>

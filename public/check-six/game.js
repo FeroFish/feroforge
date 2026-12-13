@@ -96,14 +96,14 @@ function spawnEnemy(leader = false) {
     hp: (leader ? 40 : [5, 8, 12, 16][tier]) * (1 + lv * 0.025), maxHp: 0,
     speed: (200 + Math.min(lv, 60) * 6 + (leader ? 60 : 0)) * U, dropBack: (70 + Math.min(lv, 60) * 3 + tier * 25) * U,
     aim: clamp(0.25 + lv * 0.035 + (leader ? 0.2 : 0), 0, 0.95), fireCd: rnd(1, 2), fireRate: clamp(1.7 - lv * 0.035, 0.4, 1.7) * (leader ? 0.7 : 1),
-    burst: tier >= 2 || leader ? 3 : 1, missileRate: tier >= 1 || leader ? clamp(9 - lv * 0.12, 3.2, 9) * (leader ? 0.6 : 1) : Infinity,
+    burst: tier >= 2 || leader ? 3 : 1, missileRate: tier >= 1 || leader ? clamp(9 - lv * 0.08, 4.5, 9) * (leader ? 0.75 : 1) : Infinity, // gentler: late fights used to fire more missiles than flares could answer
     evade: tier >= 2 || leader, jink: 0, flash: 0, offset: rnd(-1, 1) };
   e.missileCd = isFinite(e.missileRate) ? rnd(3, 5) : Infinity; e.fireCd = rnd(1.3, 2); // a moment to react after each new jet arrives
   e.maxHp = e.hp; G.enemies.push(e);
   if (leader) banner('SQUADRON LEADER!');
 }
 function updEnemies(dt) {
-  const p = G.p, n = G.enemies.length;
+  const p = G.p, n = G.enemies.length; G.missileGap = (G.missileGap || 0) - dt; if (G.lockBy && !G.enemies.includes(G.lockBy)) G.lockBy = null;
   G.enemies.forEach((e, i) => { e.slot = i - (n - 1) / 2; });
   for (const e of G.enemies) {
     const behind = e.y > p.y + 40 * U; // below the player on screen = on the player's tail
@@ -137,10 +137,14 @@ function updEnemies(dt) {
     if (e.burstLeft > 0) { e.burstT -= dt; if (e.burstT <= 0) { e.burstT = 0.11; e.burstLeft--; enemyShot(e); } }
     // lock-on: brackets close around the player with rising beeps for LOCK_T seconds before launch
     const LOCK_T = clamp(1.1 - threat() * 0.004, 0.75, 1.1) + (G.jl >= 1 ? 0.3 : 0); // Radar Array spots locks sooner
-    e.locking = behind && e.y < H && e.missileCd <= LOCK_T && isFinite(e.missileCd);
+    // only one jet locks at a time, with a breather after each launch and a cap on missiles in the air, so a flare can always answer them
+    const live = G.missiles.filter(m => !m.target).length, cap = threat() < 30 ? 1 : 2;
+    const canLock = G.lockBy === e || (!G.lockBy && G.missileGap <= 0 && live < cap);
+    e.locking = canLock && behind && e.y < H && e.missileCd <= LOCK_T && isFinite(e.missileCd);
+    if (e.locking) G.lockBy = e; else if (G.lockBy === e) G.lockBy = null;
     if (e.locking) { e.lockBeep = (e.lockBeep || 0) - dt; if (e.lockBeep <= 0) { e.lockBeep = 0.08 + e.missileCd * 0.18; tone(1100 + (LOCK_T - e.missileCd) * 900, 0.05, 'square', 0.04); } }
     else if (e.missileCd < LOCK_T && isFinite(e.missileCd)) e.missileCd = LOCK_T + 0.4; // lost the lock: start over
-    if (behind && e.y < H && e.missileCd <= 0) { e.missileCd = e.missileRate; e.locking = false; const v = (260 + Math.min(threat(), 50) * 3) * U; G.missiles.push({ x: e.x, y: e.y - 40 * U, a: -Math.PI / 2, v: v * 0.35, vmax: v, turn: 2.1 + Math.min(threat(), 50) * 0.03, life: 4.8, target: null, smoke: 0, age: 0 }); SFX.warn(); setTimeout(SFX.warn, 140); setTimeout(SFX.warn, 280); buzz(60);
+    if (e.locking && e.missileCd <= 0) { e.missileCd = e.missileRate; e.locking = false; G.lockBy = null; G.missileGap = clamp(3.2 - threat() * 0.03, 1.8, 3.2); const v = (260 + Math.min(threat(), 50) * 3) * U; G.missiles.push({ x: e.x, y: e.y - 40 * U, a: -Math.PI / 2, v: v * 0.35, vmax: v, turn: 2.1 + Math.min(threat(), 50) * 0.03, life: 4.8, target: null, smoke: 0, age: 0 }); SFX.warn(); setTimeout(SFX.warn, 140); setTimeout(SFX.warn, 280); buzz(60);
       if (!G.missileSeen && S.tut < 2) { G.missileSeen = true; hint('MISSILE! Tap the sky to drop flares and decoy it.', 4); } }
   }
 }
@@ -165,7 +169,7 @@ function update(dt) {
   // fuel
   p.fuel -= dt * 2.3; if (p.fuel <= 0) return endRun('Out of fuel!');
   // flares reload
-  if (p.flares < p.maxFlares) { p.flareT += dt; if (p.flareT >= 9 - up.flares * 0.6) { p.flareT = 0; p.flares++; updHud(); } }
+  if (p.flares < p.maxFlares) { p.flareT += dt; if (p.flareT >= Math.max(3.5, 7.5 - up.flares * 0.5)) { p.flareT = 0; p.flares++; updHud(); } }
   p.flareCd = Math.max(0, p.flareCd - dt);
   p.rollCd = Math.max(0, p.rollCd - dt); if (p.roll > 0) { p.roll = Math.max(0, p.roll - dt); p.x = clamp(p.x + p.rollDir * 420 * U * dt * (p.roll / ROLL_T + 0.3), 32 * U, W - 32 * U); }
   // cannons fire straight ahead all the time
@@ -246,7 +250,7 @@ function kill(e) {
   const rev = e.exposed > 0, bounty = Math.round(((e.leader ? 60 : 9 + e.tier * 3) + Math.floor(threat() / 5)) * Math.min(g.combo, 3) * (rev ? 1.25 : 1)); earn(bounty); if (rev) { g.reversals++; pop(e.x, e.y - 44 * U, 'REVERSAL!'); }
   pop(e.x, e.y - 20 * U, `+${pts}`); pop(e.x, e.y + 8 * U, `+${bounty} iron`);
   const n = e.leader ? 14 : 3; for (let i = 0; i < n; i++) g.pickups.push({ k: 'coin', v: 1, x: e.x + rnd(-40, 40) * U, y: e.y + rnd(-40, 40) * U });
-  if (e.leader) { g.leaders++; mission('leaders', g.leaders); g.pickups.push({ k: 'fuel', x: e.x, y: e.y }); }
+  if (e.leader) { g.leaders++; mission('leaders', g.leaders); g.pickups.push({ k: 'fuel', x: e.x, y: e.y }); if (g.p.flares < g.p.maxFlares) { g.p.flares = Math.min(g.p.maxFlares, g.p.flares + 2); pop(e.x, e.y + 26 * U, '+FLARES'); updHud(); } }
   g.healPity++; // health canisters are rare: leaders always carry one, other jets about 1 in 12
   if (e.leader || Math.random() < (g.p.hp <= 1 ? 0.15 : 0.08) || g.healPity >= 14) { g.healPity = 0; g.pickups.push({ k: 'repair', x: clamp(e.x, 40 * U, W - 40 * U), y: e.y, ph: rnd(0, 6) }); if (!g.healSeen) { g.healSeen = true; pop(e.x, e.y + 40 * U, 'HEALTH DROP!'); } }
   chargeSpecial((e.leader ? 5 : 1) + (g.combo >= 5 ? 0.5 : 0), e); // combat charges your special: leaders and long combos fill it faster

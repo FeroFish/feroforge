@@ -67,7 +67,12 @@ function enemySprite(tier) {
 // Everything is made on the fly with Web Audio: no sound files to download, and the music is our own composition.
 // Effects and music each run through their own volume (Settings), then a master that "Mute all" switches off.
 let AC = null, MASTER = null, SFXBUS = null, MUSBUS = null;
-function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); SFXBUS = AC.createGain(); MUSBUS = AC.createGain(); SFXBUS.connect(MASTER); MUSBUS.connect(MASTER); MASTER.connect(AC.destination); setVolumes(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+function buses(c) { AC = c; MASTER = c.createGain(); SFXBUS = c.createGain(); MUSBUS = c.createGain(); NOISE = null;
+  const comp = (th, ratio, att, rel) => { const k = c.createDynamicsCompressor(); k.threshold.value = th; k.ratio.value = ratio; k.attack.value = att; k.release.value = rel; return k; };
+  const glue = comp(-20, 4, 0.004, 0.15), make = c.createGain(); make.gain.value = 1.6; // squeezes the music so it hits hard without spiking
+  MUSBUS.connect(glue).connect(make).connect(MASTER); SFXBUS.connect(MASTER);
+  const lim = comp(-4, 20, 0.002, 0.1); lim.knee.value = 0; MASTER.connect(lim).connect(c.destination); } // a limiter so effects plus music never crackle
+function audio() { if (!AC) { try { buses(new (window.AudioContext || window.webkitAudioContext)()); setVolumes(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
 function setVolumes() { if (!AC) return; const t = AC.currentTime, cv = v => Math.pow(clamp(v, 0, 100) / 100, 1.6); // a curve that feels even across the slider
   MASTER.gain.setTargetAtTime(S.muted ? 0 : 1, t, 0.03); SFXBUS.gain.setTargetAtTime(cv(S.sfxVol ?? 80) * 1.25, t, 0.03); MUSBUS.gain.setTargetAtTime(cv(S.musicVol ?? 50), t, 0.03); }
 function tone(f, d, type = 'square', v = 0.06, slide = 0, at = 0, bus = null) { if (S.muted || !audio()) return; try { const o = AC.createOscillator(), g = AC.createGain(), t = at || AC.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(bus || SFXBUS); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
@@ -75,27 +80,66 @@ let NOISE = null;
 function noise(d, v = 0.12, at = 0, bus = null, hp = 0) { if (S.muted || !audio()) return; try { if (!NOISE) { const n = AC.sampleRate * 1, b = AC.createBuffer(1, n, AC.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; NOISE = b; }
   const t = at || AC.currentTime, s = AC.createBufferSource(), g = AC.createGain(); s.buffer = NOISE; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); let node = s;
   if (hp) { const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; node = s.connect(f); } node.connect(g).connect(bus || SFXBUS); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.02); } catch (e) {} }
-/* music: "Check Six" theme, an original 8-bar chiptune loop in A minor (Am F C G), 132 bpm.
-   The first four bars are bass, drums and an arpeggio; the lead joins for the last four, then it loops. */
-const MUS = { bpm: 132, on: false, next: 0, step: 0 };
-const CH = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]], ROOT = [45, 41, 48, 43];
-const LEAD = [ // one row per bar, 16 sixteenths; 0 = rest, negative = hold
-  [76, -1, -1, 74, 76, -1, 72, -1, 69, -1, -1, -1, 72, -1, 74, -1],
-  [72, -1, -1, 69, 72, -1, 77, -1, 76, -1, 74, -1, 72, -1, -1, -1],
-  [72, -1, 74, -1, 76, -1, 79, -1, 76, -1, 74, -1, 72, -1, 74, -1],
-  [74, -1, -1, -1, 71, -1, 74, -1, 79, -1, -1, 77, 74, -1, 71, -1]];
-const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-function musicStep(i, t) { const sd = 60 / MUS.bpm / 4, bar = Math.floor(i / 16) % 8, c = bar % 4, s = i % 16, B = MUSBUS;
-  if (s % 4 === 0) { tone(150, 0.16, 'sine', 0.32, -110, t, B); } // kick
-  if (s === 4 || s === 12) noise(0.13, 0.14, t, B, 1500); // snare
-  if (s % 2 === 0) noise(0.035, 0.045, t, B, 7000); // hats
-  if (s % 2 === 0) { const r = ROOT[c] + (s % 8 === 4 ? 12 : 0); tone(hz(r), sd * 1.8, 'triangle', 0.2, 0, t, B); } // bass
-  tone(hz(CH[c][s % 3] + 12), sd * 0.9, 'square', bar < 4 ? 0.03 : 0.02, 0, t, B); // arpeggio
-  if (bar >= 4) { const row = LEAD[c], n = row[s]; if (n > 0) { let len = 1; while (s + len < 16 && row[s + len] < 0) len++; tone(hz(n), sd * len * 0.95, 'square', 0.045, 0, t, B); tone(hz(n) * 1.005, sd * len * 0.95, 'square', 0.02, 0, t, B); } } }
+/* ---------- music: four original chiptune tracks, written for Check Six ----------
+   Three flight themes take turns (each plays a couple of loops, then hands over at the end of a phrase) so no
+   tune wears out, and a boss theme cuts in at the next bar when a squadron leader shows up. How hard the music
+   drives follows the fight: calmer in the menus, then busier drums, a heavier lead and crashes as the threat
+   rises or a missile locks on. Notes are written as names ("E5"), '.' holds the previous note, '-' is a rest. */
+const SONGS = {
+  sixer: { name: 'Check Six', bpm: 150, roots: ['A2', 'F2', 'C3', 'G2'], chords: [['A4', 'C5', 'E5'], ['F4', 'A4', 'C5'], ['G4', 'C5', 'E5'], ['G4', 'B4', 'D5']],
+    bass: 'RRORRRORRRORRROF', lead: [
+      'E5 . E5 . A5 . E5 . G5 . E5 . D5 . C5 .', 'C5 . C5 . F5 . C5 . E5 . C5 . A4 . C5 .', 'G5 . G5 . E5 . C5 . D5 . E5 . G5 . A5 .', 'B5 . . . G5 . D5 . G5 . A5 . B5 . D6 .',
+      'E5 . . D5 E5 . C5 . A4 . . . C5 . D5 .', 'C5 . . A4 C5 . F5 . E5 . D5 . C5 . . .', 'C5 . D5 . E5 . G5 . E5 . D5 . C5 . D5 .', 'D5 . . . B4 . D5 . G5 . . F5 D5 . B4 .'] },
+  burner: { name: 'Afterburner', bpm: 156, roots: ['D2', 'A#2', 'C3', 'A2'], chords: [['D5', 'F5', 'A5'], ['A#4', 'D5', 'F5'], ['C5', 'E5', 'G5'], ['A4', 'C#5', 'E5']],
+    bass: 'R.RR.RR.R.RR.ROF', lead: [
+      'D5 . F5 . A5 . D6 . C6 . A5 . F5 . A5 .', 'D5 . F5 . A#5 . D6 . C6 . A#5 . F5 . A#5 .', 'E5 . G5 . C6 . E6 . D6 . C6 . G5 . E5 .', 'C#5 . E5 . A5 . C#6 . E6 . . . C#6 . A5 .',
+      'A5 . . . . . G5 F5 G5 . A5 . D5 . . .', 'F5 . . . . . E5 D5 E5 . F5 . A#4 . . .', 'G5 . . . . . F5 E5 F5 . G5 . C6 . . .', 'E5 . . . C#5 . . . A4 . . . E5 . G5 .'] },
+  bandit: { name: 'Bandit', bpm: 148, roots: ['E2', 'C2', 'G2', 'D2'], chords: [['E4', 'G4', 'B4'], ['E4', 'G4', 'C5'], ['D4', 'G4', 'B4'], ['D4', 'F#4', 'A4']],
+    bass: 'R..R..R.R..R..O.', lead: [
+      'E5 . . G5 . . B5 . A5 . G5 . E5 . . .', 'E5 . . G5 . . C6 . B5 . G5 . E5 . . .', 'D5 . . G5 . . B5 . D6 . B5 . G5 . A5 .', 'F#5 . . A5 . . D6 . C6 . A5 . F#5 . D5 .',
+      'B5 . B5 . A5 . G5 . A5 . . . E5 . . .', 'C6 . C6 . B5 . G5 . B5 . . . E5 . . .', 'D6 . D6 . C6 . B5 . C6 . B5 . G5 . B5 .', 'A5 . . . F#5 . . . D5 . E5 . F#5 . A5 .'] },
+  boss: { name: 'Squadron Leader', bpm: 172, boss: true, roots: ['C3', 'C#3', 'C3', 'A#2', 'C3', 'G#2', 'G2', 'G2'],
+    chords: [['C5', 'D#5', 'G5'], ['C#5', 'F5', 'G#5'], ['C5', 'D#5', 'G5'], ['A#4', 'D5', 'F5'], ['C5', 'D#5', 'G5'], ['G#4', 'C5', 'D#5'], ['G4', 'B4', 'D5'], ['G4', 'B4', 'D5']],
+    bass: 'RRRRRRRRRRRRORFR', lead: [
+      'C6 . G5 . C6 . G5 . D#6 . D6 . C6 . G5 .', 'C#6 . G#5 . C#6 . G#5 . F6 . D#6 . C#6 . G#5 .', 'C6 . G5 . C6 . G5 . D#6 . F6 . G6 . . .', 'F6 . D6 . A#5 . D6 . F6 . . . D6 . A#5 .',
+      'G5 . . . . . . . G#5 . G5 . F5 . D#5 .', 'C5 . . . . . . . D#5 . F5 . G5 . G#5 .', 'B5 . . . G5 . . . D6 . . . B5 . . .', 'D6 . C6 . B5 . G5 . F5 . D5 . B4 . G4 .'] },
+};
+const FLIGHT = ['sixer', 'burner', 'bandit'];
+const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+const midi = n => NOTE[n.slice(0, -1)] + 12 * (+n.slice(-1) + 1), hz = m => 440 * Math.pow(2, (m - 69) / 12);
+for (const k in SONGS) { const s = SONGS[k]; s.r = s.roots.map(midi); s.c = s.chords.map(c => c.map(midi)); s.l = s.lead.map(row => row.split(' ').map(t => t === '.' ? -1 : t === '-' ? 0 : midi(t))); }
+const DRUMS = { // k kick, s snare, h hats (x = closed, o = open); [calm, flight, intense]
+  k: ['x.......x.......', 'x.....x.x.......', 'x.x...x.x.x...x.'], s: ['................', '....x.......x...', '....x.......x..x'], h: ['x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx', 'xxxxxxoxxxxxxxox'] };
+const BOSS_DRUMS = { k: 'x.x.x.x.x.x.x.x.', s: '....x.......x...', h: 'xxxxxxoxxxxxxxox' }, FILL = '....x...x.xxxxxx';
+const MUS = { on: false, next: 0, step: 0, song: 'sixer', loops: 0, want: null, heat: 0.25, last: '' };
+function pickFlight() { const pool = FLIGHT.filter(k => k !== MUS.last && k !== MUS.song); return pool[Math.floor(Math.random() * pool.length)] || 'sixer'; }
+function musicStep(t) { const so = SONGS[MUS.song], sd = 60 / so.bpm / 4, i = MUS.step, bar = Math.floor(i / 16), s = i % 16, nb = so.r.length, c = bar % nb, B = MUSBUS;
+  const heat = so.boss ? 1 : MUS.heat, lvl = heat < 0.35 ? 0 : heat < 0.75 ? 1 : 2, fill = bar % 8 === 7 && heat >= 0.35;
+  const K = so.boss ? BOSS_DRUMS.k : DRUMS.k[lvl], Sn = fill ? FILL : so.boss ? BOSS_DRUMS.s : DRUMS.s[lvl], Hh = so.boss ? BOSS_DRUMS.h : DRUMS.h[lvl];
+  if (K[s] === 'x') tone(160, 0.17, 'sine', 0.34, -120, t, B);
+  if (Sn[s] === 'x') { noise(0.14, fill && s > 8 ? 0.1 + (s - 8) * 0.008 : 0.15, t, B, 1400); tone(190, 0.07, 'triangle', 0.08, -60, t, B); }
+  if (Hh[s] !== '.') noise(Hh[s] === 'o' ? 0.16 : 0.03, s % 2 ? 0.03 : 0.05, t, B, 7000);
+  if (s === 0 && (bar % 4 === 0 && heat >= 0.75 || so.boss && bar % 2 === 0)) noise(0.9, 0.07, t, B, 4000); // crash
+  const bc = so.bass[s]; if (bc !== '.') { const r = so.r[c] + (bc === 'O' ? 12 : bc === 'F' ? 7 : 0); tone(hz(r), sd * 0.9, 'triangle', 0.22, 0, t, B); if (heat >= 0.75) tone(hz(r), sd * 0.6, 'square', 0.025, 0, t, B); }
+  const ch = so.c[c]; tone(hz(ch[s % 3] + (heat >= 0.75 && s % 8 >= 4 ? 12 : 0)), sd * 0.85, 'square', 0.022, 0, t, B); // arpeggio climbs an octave when it's hot
+  if (heat >= 0.35) { const row = so.l[bar % so.l.length], n = row[s]; if (n > 0) { let len = 1; while (s + len < 16 && row[s + len] < 0) len++; const d = sd * len * 0.95;
+    tone(hz(n), d, 'square', 0.042, 0, t, B); tone(hz(n) * 1.006, d, 'square', 0.018, 0, t, B); // a slightly detuned double makes it sing
+    if (heat >= 0.75) tone(hz(n - 12), d, 'sawtooth', 0.028, 0, t, B); } } // and a growl an octave down in a hot fight
+  return sd; }
 function musicTick() { if (!MUS.on || !AC || S.muted || (S.musicVol ?? 50) <= 0) { if (AC) MUS.next = AC.currentTime + 0.05; return; }
-  const sd = 60 / MUS.bpm / 4; if (MUS.next < AC.currentTime) MUS.next = AC.currentTime + 0.05;
-  while (MUS.next < AC.currentTime + 0.25) { musicStep(MUS.step, MUS.next); MUS.step = (MUS.step + 1) % 128; MUS.next += sd; } }
-function startMusic() { if (MUS.on) return; if (!audio()) return; MUS.on = true; MUS.next = AC.currentTime + 0.1; }
+  // what the music should be doing right now
+  const boss = state === 'play' && G && !G.over && G.enemies.some(e => e.leader), inFlight = (state === 'play' || state === 'paused') && G && !G.over;
+  const th = inFlight ? clamp(threat() / 30, 0, 1) : 0, lock = inFlight && G.enemies.some(e => e.locking) || inFlight && G.missiles.some(m => !m.target);
+  const target = !inFlight ? 0.25 : state === 'paused' ? 0.3 : Math.min(1, 0.5 + th * 0.35 + (lock ? 0.3 : 0));
+  MUS.heat += (target - MUS.heat) * 0.08;
+  if (boss && !SONGS[MUS.song].boss) MUS.want = 'boss'; else if (!boss && SONGS[MUS.song].boss) MUS.want = pickFlight();
+  if (MUS.next < AC.currentTime) MUS.next = AC.currentTime + 0.05;
+  while (MUS.next < AC.currentTime + 0.25) {
+    const s16 = MUS.step % 16, so = SONGS[MUS.song], len = so.l.length * 16;
+    if (s16 === 0 && MUS.want) { MUS.last = MUS.song; MUS.song = MUS.want; MUS.want = null; MUS.step = 0; MUS.loops = 0; if (SONGS[MUS.song].boss) noise(1.1, 0.09, MUS.next, MUSBUS, 3000); } // switch on the beat
+    MUS.next += musicStep(MUS.next); MUS.step++;
+    if (MUS.step >= len) { MUS.step = 0; MUS.loops++; if (!so.boss && MUS.loops >= 2) MUS.want = pickFlight(); } } }
+function startMusic() { if (MUS.on) return; if (!audio()) return; MUS.on = true; MUS.song = FLIGHT[Math.floor(Math.random() * FLIGHT.length)]; MUS.next = AC.currentTime + 0.1; }
 setInterval(musicTick, 60);
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, startMusic, { passive: true }); // browsers only allow sound after a tap or key press
 const SFX = { shot: () => tone(880, 0.05, 'square', 0.02, -300), hit: () => { noise(0.25, 0.2); tone(120, 0.2, 'sawtooth', 0.08, -60); }, boom: () => { noise(0.6, 0.25); tone(90, 0.5, 'triangle', 0.12, -50); }, flare: () => { noise(0.3, 0.08); tone(1200, 0.3, 'sine', 0.04, 900); }, coin: () => tone(1320, 0.08, 'square', 0.03, 400), fuel: () => { tone(520, 0.1, 'triangle', 0.06, 300); tone(780, 0.15, 'triangle', 0.05, 200); }, warn: () => tone(1500, 0.09, 'square', 0.035), up: () => { tone(660, 0.1, 'square', 0.05); setTimeout(() => tone(990, 0.15, 'square', 0.05), 90); } };
@@ -639,5 +683,5 @@ function frame(now) {
 }
 setInterval(() => { if (state === 'play') save(); }, 5000); // bank iron even if the app is closed mid-flight
 show('title'); requestAnimationFrame(frame);
-window.__checksix = { get G() { return G; }, get S() { return S; }, update, startRun, dropFlares, spawnEnemy, useSpecial, chargeSpecial, CHARGE_MAX, SPECIALS, supplyDrop, get state() { return state; }, musicStep, MUS, offlineAudio: c => { AC = c; MASTER = c.createGain(); SFXBUS = c.createGain(); MUSBUS = c.createGain(); SFXBUS.connect(MASTER); MUSBUS.connect(MASTER); MASTER.connect(c.destination); NOISE = null; } }; // used by the automated tests
+window.__checksix = { get G() { return G; }, get S() { return S; }, update, startRun, dropFlares, spawnEnemy, useSpecial, chargeSpecial, CHARGE_MAX, SPECIALS, supplyDrop, get state() { return state; }, musicStep, MUS, SONGS, offlineAudio: c => buses(c) }; // used by the automated tests
 }

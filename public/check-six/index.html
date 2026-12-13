@@ -36,7 +36,7 @@
     <div class="how"><div><b>👆</b>Drag to fly</div><div><b>✨</b>Tap to drop flares</div><div><b>⬇</b>Brake so they fly past</div><div><b>↔</b>Flick to barrel roll</div></div>
     <button class="big" id="playBtn">FLY</button>
     <div class="row"><button class="alt" id="hangarBtn">Hangar</button><button class="alt" id="missionsBtn">Missions</button></div>
-    <div class="row"><button class="alt" id="soundBtn">Sound: on</button><button class="alt" id="fsBtn" hidden>Full screen</button></div>
+    <div class="row"><button class="alt" id="soundBtn">Settings</button><button class="alt" id="fsBtn" hidden>Full screen</button></div>
     <p class="tip" id="iosTip" hidden>On iPhone, tap <b>Share</b> then <b>Add to Home Screen</b> to play full screen.</p>
     <p class="px" style="font-size:11px;margin:10px 0 0;text-shadow:0 2px 0 #0a2a66" id="bestLine"></p>
   </div>
@@ -65,7 +65,15 @@
   <button class="big" id="supplyGo">BACK TO THE FIGHT</button>
 </div></section>
 <section class="ov" id="paused" hidden><div class="card">
-  <h2>Paused</h2><button class="big" id="resumeBtn">RESUME</button><button class="alt" id="quitBtn">End flight</button>
+  <h2>Paused</h2><button class="big" id="resumeBtn">RESUME</button><button class="alt" id="pauseSettings">Settings</button><button class="alt" id="quitBtn">End flight</button>
+</div></section>
+<section class="ov" id="settings" hidden><div class="card">
+  <h2>Settings</h2>
+  <label class="vol"><span>Music <b id="musicVal">50%</b></span><input type="range" id="musicVol" min="0" max="100" step="5" aria-label="Music volume"></label>
+  <label class="vol"><span>Sound effects <b id="sfxVal">80%</b></span><input type="range" id="sfxVol" min="0" max="100" step="5" aria-label="Sound effects volume"></label>
+  <button class="alt" id="muteBtn">Mute all: off</button>
+  <p class="tip setnote">Volume only changes what you hear. Missile warnings still show on screen.</p>
+  <button class="big" id="settingsDone">DONE</button>
 </div></section>
 
 <script src="game.js"></script>

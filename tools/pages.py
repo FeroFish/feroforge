@@ -77,6 +77,7 @@ guide = CS_TABS.format(a=' aria-current="page"', b="") + f"""
 <tr><td>Pause</td><td>Tap PILOT on the HUD</td><td>Click PILOT</td></tr>
 </tbody></table>
 <p>Your guns fire on their own the whole time. Your job is to put enemies in front of them.</p>
+<p>To turn the music or sound effects down, open <strong>Settings</strong> on the title screen or in the pause menu. Each has its own slider, and Mute all silences everything. Missile warnings always show on screen as well, so playing muted is fine.</p>
 
 <section class="split" id="six"><div>
 <h2>Checking your six: the overshoot</h2>

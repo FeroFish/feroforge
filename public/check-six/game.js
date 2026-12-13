@@ -13,7 +13,7 @@ const UPGRADES = [
   ['gun', 'Cannons', 'Fire faster and hit harder'], ['armor', 'Armor', '+1 hit point'], ['engine', 'Engine', 'Steer faster'],
   ['flares', 'Flares', 'Carry more, reload sooner'], ['tank', 'Fuel tank', 'Fly longer between refuels'], ['magnet', 'Magnet', 'Pull in iron and fuel']];
 const MAXLV = 8;
-const fresh = () => ({ ship: 'falcon', owned: ['falcon'], coins: 0, best: 0, bestDist: 0, kills: 0, flights: 0, up: { gun: 0, armor: 0, engine: 0, flares: 0, tank: 0, magnet: 0 }, missions: null, mDone: 0, muted: false, tut: 0 });
+const fresh = () => ({ ship: 'falcon', owned: ['falcon'], coins: 0, best: 0, bestDist: 0, kills: 0, flights: 0, up: { gun: 0, armor: 0, engine: 0, flares: 0, tank: 0, magnet: 0 }, missions: null, mDone: 0, muted: false, tut: 0, musicVol: 50, sfxVol: 80 });
 let S = fresh();
 try { const v = JSON.parse(localStorage.getItem(SAVE_KEY)); if (v && typeof v === 'object') S = { ...fresh(), ...v, up: { ...fresh().up, ...(v.up || {}) } }; } catch (e) {}
 const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} };
@@ -64,9 +64,40 @@ function enemySprite(tier) {
   return (tinted[tier] = c);
 }
 /* ---------- sound: tiny synth, no files ---------- */
-let AC = null;
-function tone(f, d, type = 'square', v = 0.06, slide = 0) { if (S.muted) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {} }
-function noise(d, v = 0.12) { if (S.muted) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const n = AC.sampleRate * d, b = AC.createBuffer(1, n, AC.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; g.gain.value = v; s.connect(g).connect(AC.destination); s.start(); } catch (e) {} }
+// Everything is made on the fly with Web Audio: no sound files to download, and the music is our own composition.
+// Effects and music each run through their own volume (Settings), then a master that "Mute all" switches off.
+let AC = null, MASTER = null, SFXBUS = null, MUSBUS = null;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); MASTER = AC.createGain(); SFXBUS = AC.createGain(); MUSBUS = AC.createGain(); SFXBUS.connect(MASTER); MUSBUS.connect(MASTER); MASTER.connect(AC.destination); setVolumes(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
+function setVolumes() { if (!AC) return; const t = AC.currentTime, cv = v => Math.pow(clamp(v, 0, 100) / 100, 1.6); // a curve that feels even across the slider
+  MASTER.gain.setTargetAtTime(S.muted ? 0 : 1, t, 0.03); SFXBUS.gain.setTargetAtTime(cv(S.sfxVol ?? 80) * 1.25, t, 0.03); MUSBUS.gain.setTargetAtTime(cv(S.musicVol ?? 50), t, 0.03); }
+function tone(f, d, type = 'square', v = 0.06, slide = 0, at = 0, bus = null) { if (S.muted || !audio()) return; try { const o = AC.createOscillator(), g = AC.createGain(), t = at || AC.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(bus || SFXBUS); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
+let NOISE = null;
+function noise(d, v = 0.12, at = 0, bus = null, hp = 0) { if (S.muted || !audio()) return; try { if (!NOISE) { const n = AC.sampleRate * 1, b = AC.createBuffer(1, n, AC.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; NOISE = b; }
+  const t = at || AC.currentTime, s = AC.createBufferSource(), g = AC.createGain(); s.buffer = NOISE; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); let node = s;
+  if (hp) { const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; node = s.connect(f); } node.connect(g).connect(bus || SFXBUS); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.02); } catch (e) {} }
+/* music: "Check Six" theme, an original 8-bar chiptune loop in A minor (Am F C G), 132 bpm.
+   The first four bars are bass, drums and an arpeggio; the lead joins for the last four, then it loops. */
+const MUS = { bpm: 132, on: false, next: 0, step: 0 };
+const CH = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]], ROOT = [45, 41, 48, 43];
+const LEAD = [ // one row per bar, 16 sixteenths; 0 = rest, negative = hold
+  [76, -1, -1, 74, 76, -1, 72, -1, 69, -1, -1, -1, 72, -1, 74, -1],
+  [72, -1, -1, 69, 72, -1, 77, -1, 76, -1, 74, -1, 72, -1, -1, -1],
+  [72, -1, 74, -1, 76, -1, 79, -1, 76, -1, 74, -1, 72, -1, 74, -1],
+  [74, -1, -1, -1, 71, -1, 74, -1, 79, -1, -1, 77, 74, -1, 71, -1]];
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function musicStep(i, t) { const sd = 60 / MUS.bpm / 4, bar = Math.floor(i / 16) % 8, c = bar % 4, s = i % 16, B = MUSBUS;
+  if (s % 4 === 0) { tone(150, 0.16, 'sine', 0.32, -110, t, B); } // kick
+  if (s === 4 || s === 12) noise(0.13, 0.14, t, B, 1500); // snare
+  if (s % 2 === 0) noise(0.035, 0.045, t, B, 7000); // hats
+  if (s % 2 === 0) { const r = ROOT[c] + (s % 8 === 4 ? 12 : 0); tone(hz(r), sd * 1.8, 'triangle', 0.2, 0, t, B); } // bass
+  tone(hz(CH[c][s % 3] + 12), sd * 0.9, 'square', bar < 4 ? 0.03 : 0.02, 0, t, B); // arpeggio
+  if (bar >= 4) { const row = LEAD[c], n = row[s]; if (n > 0) { let len = 1; while (s + len < 16 && row[s + len] < 0) len++; tone(hz(n), sd * len * 0.95, 'square', 0.045, 0, t, B); tone(hz(n) * 1.005, sd * len * 0.95, 'square', 0.02, 0, t, B); } } }
+function musicTick() { if (!MUS.on || !AC || S.muted || (S.musicVol ?? 50) <= 0) { if (AC) MUS.next = AC.currentTime + 0.05; return; }
+  const sd = 60 / MUS.bpm / 4; if (MUS.next < AC.currentTime) MUS.next = AC.currentTime + 0.05;
+  while (MUS.next < AC.currentTime + 0.25) { musicStep(MUS.step, MUS.next); MUS.step = (MUS.step + 1) % 128; MUS.next += sd; } }
+function startMusic() { if (MUS.on) return; if (!audio()) return; MUS.on = true; MUS.next = AC.currentTime + 0.1; }
+setInterval(musicTick, 60);
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, startMusic, { passive: true }); // browsers only allow sound after a tap or key press
 const SFX = { shot: () => tone(880, 0.05, 'square', 0.02, -300), hit: () => { noise(0.25, 0.2); tone(120, 0.2, 'sawtooth', 0.08, -60); }, boom: () => { noise(0.6, 0.25); tone(90, 0.5, 'triangle', 0.12, -50); }, flare: () => { noise(0.3, 0.08); tone(1200, 0.3, 'sine', 0.04, 900); }, coin: () => tone(1320, 0.08, 'square', 0.03, 400), fuel: () => { tone(520, 0.1, 'triangle', 0.06, 300); tone(780, 0.15, 'triangle', 0.05, 200); }, warn: () => tone(1500, 0.09, 'square', 0.035), up: () => { tone(660, 0.1, 'square', 0.05); setTimeout(() => tone(990, 0.15, 'square', 0.05), 90); } };
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
@@ -507,14 +538,14 @@ const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; if (drag.mo
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', () => { drag = null; });
 $('specialBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); useSpecial(); });
 const keys = {};
-addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ' || e.key === 'f') { e.preventDefault(); dropFlares(); } if (e.key === 'q' || e.key === 'Q') doRoll(-1); if (e.key === 'e' || e.key === 'E') doRoll(1); if (e.key === 'Escape' || e.key === 'p') togglePause(); if (e.key === 'c' || e.key === 'C' || e.key === 'Enter') { e.preventDefault(); useSpecial(); } });
+addEventListener('keydown', e => { if (e.target && e.target.type === 'range') return; keys[e.key] = true; if (e.key === ' ' || e.key === 'f') { e.preventDefault(); dropFlares(); } if (e.key === 'q' || e.key === 'Q') doRoll(-1); if (e.key === 'e' || e.key === 'E') doRoll(1); if (e.key === 'Escape' || e.key === 'p') togglePause(); if (e.key === 'c' || e.key === 'C' || e.key === 'Enter') { e.preventDefault(); useSpecial(); } });
 addEventListener('keyup', e => { keys[e.key] = false; });
 function keySteer(dt) { if (!G || state !== 'play') return; const s = 520 * U * dt, p = G.p; if (keys.ArrowLeft || keys.a) p.tx -= s; if (keys.ArrowRight || keys.d) p.tx += s; if (keys.ArrowUp || keys.w) p.ty -= s; if (keys.ArrowDown || keys.s) p.ty += s; p.tx = clamp(p.tx, 20, W - 20); p.ty = clamp(p.ty, H * 0.26, H * 0.84); }
 
 /* ---------- screens ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function show(id) { for (const s of ['title', 'over', 'hangar', 'missions', 'paused', 'supply']) $(s).hidden = s !== id; if (id === 'title') titleInfo(); if (id === 'hangar') drawHangar(); if (id === 'missions') drawMissions(); }
-function titleInfo() { $('bestLine').textContent = S.best ? `BEST ${S.best.toLocaleString()} · ${rankOf(S.kills).toUpperCase()} · ${S.coins} IRON` : ''; $('soundBtn').textContent = `Sound: ${S.muted ? 'off' : 'on'}`; }
+function show(id) { for (const s of ['title', 'over', 'hangar', 'missions', 'paused', 'supply', 'settings']) $(s).hidden = s !== id; if (id === 'title') titleInfo(); if (id === 'hangar') drawHangar(); if (id === 'missions') drawMissions(); }
+function titleInfo() { $('bestLine').textContent = S.best ? `BEST ${S.best.toLocaleString()} · ${rankOf(S.kills).toUpperCase()} · ${S.coins} IRON` : ''; }
 let viewShip = null;
 function drawShips() {
   viewShip = viewShip || S.ship; const lv = jetLevel();
@@ -585,7 +616,16 @@ document.addEventListener('fullscreenchange', fullUi); document.addEventListener
 if (matchMedia('(pointer: coarse)').matches && !installed) addEventListener('pointerdown', goFull, { capture: true, once: true });
 if (/iPhone|iPod/.test(navigator.userAgent) && !installed && !canFull) $('iosTip').hidden = false;
 fullUi();
-$('soundBtn').onclick = () => { S.muted = !S.muted; save(); titleInfo(); if (!S.muted) SFX.coin(); };
+// Settings: music and effects volume, and mute. Opened from the title screen or the pause menu; the flight stays paused meanwhile.
+let settingsFrom = 'title';
+function drawSettings() { for (const [k, id] of [['musicVol', 'music'], ['sfxVol', 'sfx']]) { const v = S[k] ?? (k === 'musicVol' ? 50 : 80), r = $(id + 'Vol'); r.value = v; r.style.setProperty('--v', v + '%'); $(id + 'Val').textContent = v ? v + '%' : 'Off'; } $('muteBtn').textContent = `Mute all: ${S.muted ? 'on' : 'off'}`; }
+function openSettings(from) { settingsFrom = from; show('settings'); drawSettings(); }
+$('soundBtn').onclick = () => openSettings('title');
+$('pauseSettings').onclick = () => openSettings('paused');
+$('settingsDone').onclick = () => { save(); if (document.activeElement) document.activeElement.blur(); show(state === 'paused' ? 'paused' : settingsFrom === 'paused' ? null : 'title'); };
+for (const [k, id] of [['musicVol', 'music'], ['sfxVol', 'sfx']]) $(id + 'Vol').addEventListener('input', e => { S[k] = +e.target.value; drawSettings(); setVolumes(); if (k === 'sfxVol') { const n = performance.now(); if (n - (window.__lastPing || 0) > 120) { window.__lastPing = n; SFX.coin(); } } });
+$('musicVol').addEventListener('change', save); $('sfxVol').addEventListener('change', save);
+$('muteBtn').onclick = () => { S.muted = !S.muted; save(); audio(); setVolumes(); drawSettings(); if (!S.muted) SFX.coin(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); save(); });
 
 /* ---------- main loop ---------- */
@@ -599,5 +639,5 @@ function frame(now) {
 }
 setInterval(() => { if (state === 'play') save(); }, 5000); // bank iron even if the app is closed mid-flight
 show('title'); requestAnimationFrame(frame);
-window.__checksix = { get G() { return G; }, get S() { return S; }, update, startRun, dropFlares, spawnEnemy, useSpecial, chargeSpecial, CHARGE_MAX, SPECIALS, supplyDrop, get state() { return state; } }; // used by the automated tests
+window.__checksix = { get G() { return G; }, get S() { return S; }, update, startRun, dropFlares, spawnEnemy, useSpecial, chargeSpecial, CHARGE_MAX, SPECIALS, supplyDrop, get state() { return state; }, musicStep, MUS, offlineAudio: c => { AC = c; MASTER = c.createGain(); SFXBUS = c.createGain(); MUSBUS = c.createGain(); SFXBUS.connect(MASTER); MUSBUS.connect(MASTER); MASTER.connect(c.destination); NOISE = null; } }; // used by the automated tests
 }

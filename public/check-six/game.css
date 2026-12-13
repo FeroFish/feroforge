@@ -97,3 +97,11 @@ h2{margin:0 0 6px;font-size:26px}
 .jetcard img{width:96px;height:96px;object-fit:contain;image-rendering:auto}
 .jetcard .lv{font-family:"Pixel",monospace;font-size:11px;color:#8fe024}.jetcard h3{margin:4px 0;font-size:18px}.jetcard p{margin:0;font-size:13px;color:#cbd5e1}
 .jetcard .bar{height:8px;border-radius:4px;background:#2b2f38;margin-top:8px;overflow:hidden}.jetcard .bar b{display:block;height:100%;background:linear-gradient(90deg,#8fe024,#5fb81a)}
+/* settings: volume sliders */
+.vol{display:block;text-align:left;margin:14px 0 6px;font-weight:700;font-size:16px}
+.vol span{display:flex;justify-content:space-between;margin-bottom:8px}.vol b{color:var(--sky)}
+.vol input{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:8px;background:linear-gradient(to right,var(--sky) var(--v,50%),#d5deee var(--v,50%));outline:none;margin:0}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid var(--sky);box-shadow:0 2px 0 #0a2a66;cursor:pointer}
+.vol input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--sky);box-shadow:0 2px 0 #0a2a66;cursor:pointer}
+.vol input:focus-visible{box-shadow:0 0 0 3px #ffd23f}
+.setnote{color:var(--ink);opacity:.7;margin:8px 0 4px}

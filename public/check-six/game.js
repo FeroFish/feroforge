@@ -3,7 +3,7 @@
 'use strict';
 const $ = id => document.getElementById(id), cv = $('cv'), cx = cv.getContext('2d');
 let W = 0, H = 0, U = 1, DPR = 1;
-function resize() { DPR = Math.min(3, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; U = Math.max(0.75, Math.min(W / 400, H / 760, 1.7)); cx.imageSmoothingEnabled = false; }
+function resize() { DPR = Math.min(3, devicePixelRatio || 1); W = document.body.clientWidth || innerWidth; H = innerHeight; /* the body is the phone-shaped play column */ cv.width = W * DPR; cv.height = H * DPR; U = Math.max(0.75, Math.min(W / 400, H / 760, 1.7)); cx.imageSmoothingEnabled = false; }
 addEventListener('resize', resize); resize();
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 

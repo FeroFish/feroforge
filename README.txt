@@ -18,3 +18,4 @@ v0.59.1 - Colonial Companions Dec 11 journal entry: added the fishing reward, ga
 v0.60.0 - Colonial Companions journal: "A bigger world, with birds and bunnies" update entry with assets/colonial/meadow-bunny.webp.
 v0.61.0 - Colonial Companions journal: Dec 12 update (museum, battlefield, road into town, drifting clouds) with assets/colonial/museum-battlefield.webp.
 v0.62.0 - Colonial Companions journal: Dec 12 "Step inside the museum" update with assets/colonial/museum-inside.webp.
+v0.63.0 - Colonial Companions journal: Dec 12 "Fill the museum, rain and snow, and faster loading" update with assets/colonial/rain-farm.webp.

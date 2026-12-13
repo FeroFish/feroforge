@@ -17,3 +17,4 @@ v0.59.0 - Colonial Companions journal: entries can carry a screenshot and there 
 v0.59.1 - Colonial Companions Dec 11 journal entry: added the fishing reward, garden, well and phone pond fixes.
 v0.60.0 - Colonial Companions journal: "A bigger world, with birds and bunnies" update entry with assets/colonial/meadow-bunny.webp.
 v0.61.0 - Colonial Companions journal: Dec 12 update (museum, battlefield, road into town, drifting clouds) with assets/colonial/museum-battlefield.webp.
+v0.62.0 - Colonial Companions journal: Dec 12 "Step inside the museum" update with assets/colonial/museum-inside.webp.

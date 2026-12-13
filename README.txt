@@ -21,3 +21,5 @@ v0.62.0 - Colonial Companions journal: Dec 12 "Step inside the museum" update wi
 v0.63.0 - Colonial Companions journal: Dec 12 "Fill the museum, rain and snow, and faster loading" update with assets/colonial/rain-farm.webp.
 v0.63.1 - Colonial Companions Dec 12 entry: battlefield flags wave; Declaration painting tap fix.
 v0.64.0 - Colonial Companions 0.4: news post (news/colonial-companions-museum-update/), home lead/version/current focus updated, journal entry for Max's Shop and the new tree, battlefield picture refreshed, sitemap; all footers show v0.64.0.
+
+v0.65.0 Check Six plane animation: jets bank and barrel roll in 3D (drawn in perspective strips with shading; replaces the squash and the canvas filter that Safari ignored), enemies lean into turns smoothly, live afterburners at each ship's nozzles that stretch with the throttle, smoke trails from badly damaged jets, sparks on hits and a hit flash (effect frames cut from the Fighter Jet Damage sheet into check-six/art/fx_*.png), and the jet no longer stays banked against the screen edge. News post news/check-six-plane-animation/, home tile, sitemap.

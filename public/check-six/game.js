@@ -47,7 +47,9 @@ if (!Array.isArray(S.missions) || S.missions.length !== 3) { S.missions = []; wh
 
 /* ---------- art ---------- */
 const img = src => { const i = new Image(); i.src = src; return i; };
-const ART = { jet: img('art/jet0.png'), ships: Object.fromEntries(['jet', 'bulwark', 'viper'].map(n => [n, [0, 1, 2, 3, 4, 5].map(i => img(`art/${n}${i}.png`))])), fireball: img('art/fireball.png'), clouds: [0, 1, 2, 3, 4, 5, 6, 7].map(i => img(`art/cloud${i}.png`)), fuel: img('art/fuel.png'), iron: img('art/iron.png'), enemy: img('art/enemy.png'), boss: img('art/boss.png'), boom: img('art/boom.png'), heal: img('art/heal.png'), missile: img('art/missile.png') };
+const ART = { jet: img('art/jet0.png'), ships: Object.fromEntries(['jet', 'bulwark', 'viper'].map(n => [n, [0, 1, 2, 3, 4, 5].map(i => img(`art/${n}${i}.png`))])), fireball: img('art/fireball.png'), clouds: [0, 1, 2, 3, 4, 5, 6, 7].map(i => img(`art/cloud${i}.png`)), fuel: img('art/fuel.png'), iron: img('art/iron.png'), enemy: img('art/enemy.png'), boss: img('art/boss.png'), boom: img('art/boom.png'), heal: img('art/heal.png'), missile: img('art/missile.png'), smoke: img('art/fx_smoke.png'), spark: img('art/fx_spark.png'), hitfx: img('art/fx_flash.png') };
+// engine nozzles per ship and jet level, as fractions of the sprite: [centre x, flame top, flame tip, width]
+const NOZ = {"jet":[[[0.423,0.82,0.991,0.089],[0.596,0.82,0.991,0.089]],[[0.411,0.813,0.995,0.082],[0.58,0.813,0.991,0.092]],[[0.407,0.799,0.996,0.087],[0.58,0.795,0.987,0.087]],[[0.41,0.798,0.987,0.091],[0.583,0.798,0.991,0.086]],[[0.401,0.803,0.996,0.102],[0.588,0.803,0.996,0.092]],[[0.119,0.849,0.898,0.034],[0.38,0.796,0.996,0.123],[0.57,0.796,0.996,0.128],[0.833,0.853,0.898,0.034]]],"bulwark":[[[0.385,0.812,0.995,0.102],[0.619,0.812,0.99,0.102]],[[0.381,0.816,0.996,0.099],[0.615,0.816,0.987,0.105]],[[0.386,0.821,0.987,0.112],[0.618,0.821,0.996,0.107]],[[0.381,0.818,0.991,0.1],[0.61,0.818,0.996,0.111]],[[0.387,0.813,0.991,0.108],[0.611,0.813,0.996,0.113]],[[0.377,0.801,0.996,0.107],[0.58,0.801,0.996,0.117]]],"viper":[[[0.385,0.79,0.99,0.116],[0.619,0.785,0.99,0.11]],[[0.386,0.798,0.986,0.114],[0.619,0.798,0.991,0.114]],[[0.396,0.805,0.991,0.105],[0.605,0.805,0.995,0.105]],[[0.392,0.806,0.991,0.104],[0.606,0.806,0.991,0.109]],[[0.363,0.805,0.991,0.102],[0.572,0.805,0.991,0.102]],[[0.376,0.812,0.988,0.101],[0.577,0.816,0.992,0.096]]]}, BLUE_FLAME = { jet: 5, bulwark: 5 };
 // draw frame f of a horizontal sprite strip, centred at x,y, w wide
 function frameOf(im, n, f, x, y, w, rot = 0) { if (!im.complete || !im.naturalWidth) return; const fw = im.naturalWidth / n, fh = im.naturalHeight, h = w * fh / fw; cx.save(); cx.translate(x, y); if (rot) cx.rotate(rot); cx.drawImage(im, (f % n) * fw, 0, fw, fh, -w / 2, -h / 2, w, h); cx.restore(); }
 function boom(x, y, size) { if (G) G.booms.push({ x, y, s: size * U, t: 0 }); }
@@ -80,7 +82,7 @@ function startRun() {
   const up = S.up;
   const jl = jetLevel(), sh = ship();
   G = { jl, sh, rocketT: 2, rockets: [], t: 0, dist: 0, score: 0, kills: 0, coins: 0, decoys: 0, fuelCans: 0, leaders: 0, combo: 1, bestCombo: 1, cleanKills: 0, bestClean: 0, shake: 0, over: false,
-    p: { x: W / 2, y: H * 0.42, tx: W / 2, ty: H * 0.42, vx: 0, vy: 0, bank: 0, hp: Math.max(1, 3 + up.armor + (jl >= 2 ? 1 : 0) + sh.hp), maxHp: Math.max(1, 3 + up.armor + (jl >= 2 ? 1 : 0) + sh.hp), inv: 2, fire: 0, fuel: 100 + up.tank * 25, maxFuel: 100 + up.tank * 25, flares: Math.max(1, 3 + Math.floor(up.flares / 2) + sh.flares), maxFlares: Math.max(1, 3 + Math.floor(up.flares / 2) + sh.flares), flareT: 0, flareCd: 0, roll: 0, rollDir: 0, rollCd: 0 },
+    fx: [], p: { x: W / 2, y: H * 0.42, tx: W / 2, ty: H * 0.42, vx: 0, vy: 0, bank: 0, hp: Math.max(1, 3 + up.armor + (jl >= 2 ? 1 : 0) + sh.hp), maxHp: Math.max(1, 3 + up.armor + (jl >= 2 ? 1 : 0) + sh.hp), inv: 2, fire: 0, fuel: 100 + up.tank * 25, maxFuel: 100 + up.tank * 25, flares: Math.max(1, 3 + Math.floor(up.flares / 2) + sh.flares), maxFlares: Math.max(1, 3 + Math.floor(up.flares / 2) + sh.flares), flareT: 0, flareCd: 0, roll: 0, rollDir: 0, rollCd: 0 },
     enemies: [], bullets: [], booms: [], rollDodges: 0, ebullets: [], missiles: [], flares: [], pickups: [], parts: [], floaters: [], spawnT: 1.5, fuelT: 4, coinT: 2.5, nextLeader: 10, milestone: 1000, missileSeen: false, behindT: 0, sf: 1, slow: 0, slowCd: 0, hitstop: 0, tickT: 0, healPity: 0, healSeen: false, reversals: 0, special: pickSpecial(), charge: 0, allies: [], abullets: [], ghost: 0, wing: null, specialsUsed: 0 };
   state = 'play'; S.flights++; save(); show(null); $('hud').hidden = false; updSpecialBtn(); updHud(true);
   if (S.tut < 1) hint('Drag anywhere to fly. Keep moving!', 3.5);
@@ -121,6 +123,8 @@ function updEnemies(dt) {
     for (const o of G.enemies) if (o !== e) { const dx = e.x - o.x, dy = e.y - o.y, d = Math.hypot(dx, dy); if (d < 95 * U) { tx += (dx >= 0 ? 1 : -1) * (95 * U - d) * 2; ty += (dy >= 0 ? 1 : -1) * (95 * U - d) * 0.5; } } // don't overlap
     tx = clamp(tx, 30 * U, W - 30 * U);
     const ax = clamp((tx - e.x) * 4 - e.vx * 2.2, -e.speed * 4, e.speed * 4); e.vx = clamp(e.vx + ax * dt, -e.speed, e.speed);
+    e.bank = (e.bank || 0) + (clamp(e.vx / (e.speed || 1), -1, 1) * (e.leader ? 0.45 : 1) - (e.bank || 0)) * Math.min(1, dt * 6); // they lean into turns smoothly too
+    if (e.hp < e.maxHp * 0.45) { e.smokeT = (e.smokeT || 0) - dt; if (e.smokeT <= 0) { e.smokeT = e.hp < e.maxHp * 0.2 ? 0.05 : 0.09; G.fx.push({ k: 'smoke', x: e.x + rnd(-8, 8) * U, y: e.y + 26 * U, vx: rnd(-15, 15) * U, vy: 150 * U, t: 0, life: 0.8, s: (e.leader ? 46 : 30) * U }); } } // damaged jets trail smoke
     const wantVy = clamp((ty - e.y) * 2.2, -e.speed * 0.9, e.dropBack); e.vy += (wantVy - e.vy) * Math.min(1, dt * 3);
     if (e.roll > 0) { e.roll = Math.max(0, e.roll - dt); e.x += e.rollDir * 380 * U * dt; } e.rollCd = (e.rollCd || 0) - dt;
     e.x += e.vx * dt; e.y += e.vy * dt; e.y = Math.min(e.y, H + 120 * U); e.flash = Math.max(0, e.flash - dt);
@@ -147,11 +151,13 @@ function update(dt) {
   const g = G, p = g.p, up = S.up; g.t += dt; g.dist += dt * 42 * (g.sf || 1); p.inv = Math.max(0, p.inv - dt); g.shake = Math.max(0, g.shake - dt * 30);
   // steering: the jet chases the drag target
   // momentum on both axes, so the jet glides and banks instead of snapping to your finger
+  p.tx = clamp(p.tx, 32 * U, W - 32 * U); // a target past the edge kept the jet leaning into the wall
   const maxV = (900 + up.engine * 120) * U * g.sh.speed, dx = p.tx - p.x, dy = p.ty - p.y;
   const wvx = clamp(dx * 11, -maxV, maxV), wvy = clamp(dy * 9, -maxV * 0.8, maxV * 0.8);
   p.vx += (wvx - p.vx) * Math.min(1, dt * 12); p.vy += (wvy - p.vy) * Math.min(1, dt * 10);
   p.x = clamp(p.x + p.vx * dt, 32 * U, W - 32 * U); p.y = clamp(p.y + p.vy * dt, H * 0.26, H * 0.84);
-  p.bank += (clamp(p.vx / 700, -1, 1) - p.bank) * Math.min(1, dt * 10);
+  p.bank += (clamp(p.vx / (700 * U), -1, 1) - p.bank) * Math.min(1, dt * 8);
+  if (p.hp <= Math.max(1, p.maxHp * 0.34)) { p.smokeT = (p.smokeT || 0) - dt; if (p.smokeT <= 0) { p.smokeT = 0.07; g.fx.push({ k: 'smoke', x: p.x + rnd(-10, 10) * U, y: p.y + 34 * U, vx: rnd(-15, 15) * U, vy: 160 * U, t: 0, life: 0.75, s: 30 * U }); } }
   // throttle: high on screen = full speed, low = airbrakes. The sky speeds up and slows down with you
   g.sf = 1.18 - 0.6 * clamp((p.y - H * 0.26) / (H * 0.58), 0, 1);
   if (p.vy > 260 * U && Math.random() < 0.6) for (const s2 of [-1, 1]) g.parts.push({ x: p.x + s2 * 30 * U, y: p.y + 10 * U, vx: s2 * 40 * U, vy: 220 * U, r: 3 * U, life: 0.35, max: 0.35, c: 'smoke' });
@@ -219,7 +225,7 @@ function collide() {
   const g = G, p = g.p, hitR = g.sh.hit * U;
   for (const e of g.enemies) {
     const hx = (e.leader ? 70 : 34) * U, hy = (e.leader ? 48 : 32) * U;
-    if (!(e.roll > 0)) for (const b of g.bullets) if (!b.dead && Math.abs(b.x - e.x) < hx && Math.abs(b.y - e.y) < hy) { b.dead = true; e.hp -= b.dmg; e.flash = 0.08; g.parts.push({ x: b.x, y: e.y + rnd(-10, 10) * U, vx: rnd(-90, 90) * U, vy: rnd(-40, 120) * U, r: 2.5 * U, life: 0.2, max: 0.2, c: '#fff3b0' }); if (g.tickT <= 0) { g.tickT = 0.06; tone(260 + Math.random() * 60, 0.03, 'square', 0.018); } if (e.hp <= 0 && !e.dead) kill(e); }
+    if (!(e.roll > 0)) for (const b of g.bullets) if (!b.dead && Math.abs(b.x - e.x) < hx && Math.abs(b.y - e.y) < hy) { b.dead = true; e.hp -= b.dmg; e.flash = 0.08; if ((e.sparkT || 0) < g.t) { e.sparkT = g.t + 0.07; g.fx.push({ k: 'spark', x: b.x, y: b.y - 4 * U, vx: e.vx * 0.5, vy: 60 * U, t: 0, life: 0.38, s: (e.leader ? 40 : 30) * U, a: rnd(0, 6.28) }); } g.parts.push({ x: b.x, y: e.y + rnd(-10, 10) * U, vx: rnd(-90, 90) * U, vy: rnd(-40, 120) * U, r: 2.5 * U, life: 0.2, max: 0.2, c: '#fff3b0' }); if (g.tickT <= 0) { g.tickT = 0.06; tone(260 + Math.random() * 60, 0.03, 'square', 0.018); } if (e.hp <= 0 && !e.dead) kill(e); }
     // no ramming: when you brake, they overshoot at a different altitude
   }
   g.enemies = g.enemies.filter(e => !e.dead);
@@ -251,7 +257,7 @@ function kill(e) {
   const r0 = rankOf(S.kills - 1), r1 = rankOf(S.kills); if (r0 !== r1) banner(`RANK UP: ${r1.toUpperCase()}`);
 }
 function damage(n) {
-  const g = G, p = g.p; p.hp -= n; p.inv = 1.2; g.shake = 10; g.combo = 1; g.cleanKills = 0; SFX.hit(); buzz(120); burst(p.x, p.y, 14, '#ff5a36'); updHud(true);
+  const g = G, p = g.p; p.hp -= n; p.inv = 1.2; g.shake = 10; g.combo = 1; g.cleanKills = 0; SFX.hit(); buzz(120); burst(p.x, p.y, 14, '#ff5a36'); g.fx.push({ k: 'hit', x: p.x, y: p.y - 10 * U, vx: 0, vy: 0, t: 0, life: 0.22, s: 70 * U, a: 0 }, { k: 'spark', x: p.x + rnd(-14, 14) * U, y: p.y, vx: 0, vy: 80 * U, t: 0, life: 0.45, s: 40 * U, a: rnd(0, 6.28) }); updHud(true);
   if (p.hp <= 0) endRun('Shot down!');
 }
 /* barrel roll: a flick dodges sideways and shots pass through you while you spin */
@@ -302,17 +308,47 @@ function drawSky(dt) {
 }
 function drawSpeedLines() { if (!G || state !== 'play' || G.sf < 1.04) return; const t = performance.now() / 1000, a = Math.min(0.35, (G.sf - 1.04) * 2.5); cx.strokeStyle = `rgba(255,255,255,${a})`; cx.lineWidth = 2 * U; cx.beginPath(); for (let i = 0; i < 10; i++) { const x = ((i * 0.6180339) % 1) * W, y = ((t * 1.4 + i * 0.377) % 1) * (H + 200 * U) - 100 * U; cx.moveTo(x, y); cx.lineTo(x, y + 70 * U * G.sf); } cx.stroke(); }
 function drawClouds(front) { for (const c of sky.clouds) if (c.front === front) { const im = ART.clouds[c.i]; if (!im.complete || !im.naturalWidth) continue; cx.globalAlpha = c.a; cx.drawImage(im, c.x, c.y, im.naturalWidth * c.s * 0.5, im.naturalHeight * c.s * 0.5); } cx.globalAlpha = 1; }
-function drawJet(sprite, x, y, w, bank, flash, n = 1, f = 0, roll = 0) {
+// Jets are drawn in thin vertical strips with a little perspective, so a bank or a barrel roll turns the
+// whole plane in 3D (the near wing grows, the far wing shrinks and darkens) instead of squashing it flat.
+const DARK = new WeakMap(); // a dark silhouette of each sprite, made once, for shading and shadows
+function darkOf(im) { let d = DARK.get(im); if (d) return d; const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w) return null;
+  d = document.createElement('canvas'); d.width = w; d.height = h; const dc = d.getContext('2d'); dc.drawImage(im, 0, 0); dc.globalCompositeOperation = 'source-in'; dc.fillStyle = '#081432'; dc.fillRect(0, 0, w, h); DARK.set(im, d); return d; }
+function drawJet(sprite, x, y, w, bank, flash, n = 1, f = 0, roll = 0, noz = null, thr = 0, blue = false) {
   const sw = (sprite.naturalWidth || sprite.width) / n, sh = sprite.naturalHeight || sprite.height; if (!sw) return; const h = w * sh / sw, sx = (f % n) * sw;
-  cx.save(); cx.translate(x, y); cx.rotate(bank * 0.12);
-  const sx2 = roll ? Math.cos(roll * Math.PI * 2) : 1 - Math.abs(bank) * 0.22; cx.scale(Math.abs(sx2) < 0.08 ? 0.08 * Math.sign(sx2 || 1) : sx2, 1);
-  if (roll && sx2 < 0) cx.filter = 'brightness(0.6)';
-  cx.globalAlpha = 0.18; cx.drawImage(sprite, sx, 0, sw, sh, -w / 2 + 10 * U, -h / 2 + 18 * U, w * 0.9, h * 0.9); cx.globalAlpha = 1; // shadow on the clouds below
-  cx.drawImage(sprite, sx, 0, sw, sh, -w / 2, -h / 2, w, h);
-  cx.filter = 'none';
-  if (flash) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.6; cx.drawImage(sprite, sx, 0, sw, sh, -w / 2, -h / 2, w, h); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+  const r = roll ? roll * roll * (3 - 2 * Math.abs(roll)) * Math.sign(roll) : 0; // eased spin
+  const phi = roll ? r * Math.PI * 2 : bank * 0.75, c = Math.cos(phi), s = Math.sin(phi), D = 3; // D: how far the camera is, in jet widths
+  const map = u => { const k = D / (D + u * s); return [u * c * k, k]; }; // u: -0.5 (left wing) to 0.5 (right wing)
+  const N = Math.abs(phi) < 0.04 ? 1 : clamp(Math.round(w * Math.abs(c) / 6), 6, 28), dark = darkOf(sprite), strips = []; // strips about 6 screen px wide keep the edges smooth; level flight is one plain draw
+  for (let i = 0; i < N; i++) { const [a0, k0] = map(i / N - 0.5), [a1, k1] = map((i + 1) / N - 0.5), wd = Math.abs(a1 - a0) * w; if (wd < 0.1) continue; strips.push([i, Math.min(a0, a1) * w, wd, h * (k0 + k1) / 2, (i + 0.5) / N]); }
+  const blit = im => { for (const [i, xa, wd, hh] of strips) cx.drawImage(im, sx + sw * i / N, 0, sw / N, sh, xa, -hh / 2, wd + 0.6, hh); };
+  cx.save(); cx.translate(x, y); cx.rotate(bank * 0.1);
+  if (dark) { cx.globalAlpha = 0.16; cx.drawImage(dark, sx, 0, sw, sh, -w * Math.abs(c) * 0.45 + 10 * U, -h * 0.45 + 18 * U, w * Math.max(0.08, Math.abs(c)) * 0.9, h * 0.9); } // shadow on the clouds below
+  cx.globalAlpha = 1; blit(sprite);
+  // shading: the wing tipping away from the sun darkens, and the underside shows dark mid-roll
+  const shade = Math.min(0.42, Math.abs(s) * 0.35), under = c < 0 ? -c * 0.4 : 0;
+  if (dark && shade + under > 0.05) for (const [i, xa, wd, hh, u] of strips) { const t = s > 0 ? u : 1 - u; cx.globalAlpha = Math.min(0.75, shade * t * t + under); cx.drawImage(dark, sx + sw * i / N, 0, sw / N, sh, xa, -hh / 2, wd + 0.6, hh); }
+  if (flash) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 0.6; blit(sprite); cx.globalCompositeOperation = 'source-over'; }
+  cx.globalAlpha = 1;
+  if (noz && Math.abs(c) > 0.15) { // live afterburners: flicker, and stretch out as you push the throttle up
+    const t = performance.now() / 1000; cx.globalCompositeOperation = 'lighter';
+    noz.forEach(([fx, top, tip, fw], i) => {
+      const [a, kk] = map(fx - 0.5), nx = a * w, ny = (tip - 0.5) * h * kk, nw = fw * w * kk * Math.abs(c), fl = 0.75 + 0.25 * Math.sin(t * 38 + i * 2.1) + 0.12 * Math.sin(t * 61 + i);
+      const len = h * (0.05 + 0.16 * thr) * fl * (fw > 0.05 ? 1 : 0.5), my = (top - 0.5) * h * kk;
+      const g1 = cx.createRadialGradient(nx, (my + ny) / 2, 0, nx, (my + ny) / 2, nw * 1.6); g1.addColorStop(0, blue ? 'rgba(120,220,255,.45)' : 'rgba(255,200,90,.45)'); g1.addColorStop(1, 'rgba(255,120,20,0)');
+      cx.globalAlpha = 0.6 + 0.4 * fl * (0.4 + thr * 0.6); cx.fillStyle = g1; cx.fillRect(nx - nw * 1.6, (my + ny) / 2 - nw * 1.6, nw * 3.2, nw * 3.2);
+      const g2 = cx.createLinearGradient(0, ny - len * 0.4, 0, ny + len); g2.addColorStop(0, blue ? 'rgba(230,250,255,.95)' : 'rgba(255,250,210,.95)'); g2.addColorStop(0.35, blue ? 'rgba(80,190,255,.8)' : 'rgba(255,170,40,.8)'); g2.addColorStop(1, 'rgba(255,80,0,0)');
+      cx.fillStyle = g2; cx.beginPath(); cx.moveTo(nx - nw * 0.38, ny - len * 0.4); cx.quadraticCurveTo(nx - nw * 0.3, ny + len * 0.4, nx, ny + len); cx.quadraticCurveTo(nx + nw * 0.3, ny + len * 0.4, nx + nw * 0.38, ny - len * 0.4); cx.fill();
+    });
+    cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+  }
   cx.restore();
 }
+function drawFx(under) { if (!G) return; // smoke from damaged jets (under the planes), sparks and hit flashes (over them)
+  for (const q of G.fx) { if ((q.k === 'smoke') !== under) continue; const im = q.k === 'smoke' ? ART.smoke : q.k === 'spark' ? ART.spark : ART.hitfx, nf = q.k === 'hit' ? 4 : 8; if (!im.naturalWidth) continue;
+    const a = q.t / q.life, fw = im.naturalWidth / nf, fh = im.naturalHeight, fi = Math.min(nf - 1, Math.floor(a * nf)), sz = q.s * (q.k === 'smoke' ? 1.5 : 1); // the smoke frames grow on their own
+    cx.globalAlpha = q.k === 'smoke' ? 0.75 * (1 - a * a) : 1; cx.save(); cx.translate(q.x, q.y); if (q.a) cx.rotate(q.a); cx.drawImage(im, fi * fw, 0, fw, fh, -sz / 2, -sz * fh / fw / 2, sz, sz * fh / fw); cx.restore(); }
+  cx.globalAlpha = 1; }
+function stepFx(dt) { if (!G) return; for (const q of G.fx) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; } G.fx = G.fx.filter(q => q.t < q.life); if (G.fx.length > 160) G.fx.splice(0, G.fx.length - 160); }
 function draw(dt) {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0); drawSky(dt); drawClouds(false); drawSpeedLines();
   if (G) {
@@ -322,7 +358,8 @@ function draw(dt) {
       else frameOf(ART.heal, 20, Math.floor(performance.now() / 70 + k.ph * 3), k.x, k.y, 62 * U); }
     for (const q of g.parts) { const a = q.life / q.max; cx.globalAlpha = q.c === 'smoke' ? a * 0.5 : a; cx.fillStyle = q.c === 'smoke' ? '#e9f1ff' : q.c; const r = q.c === 'smoke' ? q.r * (2 - a) : q.r; cx.fillRect(q.x - r, q.y - r, r * 2, r * 2); } cx.globalAlpha = 1;
     for (const f of g.flares) { cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(f.x, f.y, 5 * U, 0, 7); cx.fill(); cx.globalAlpha = 0.35; cx.fillStyle = '#ffb703'; cx.beginPath(); cx.arc(f.x, f.y, 14 * U, 0, 7); cx.fill(); cx.globalAlpha = 1; }
-    for (const e of g.enemies) { const ew = e.leader ? 156 : 72 + e.tier * 4, bw = e.leader ? 104 : 52; drawJet(enemySprite(e.leader ? 4 : e.tier), e.x, e.y, ew * U, clamp(e.vx / (e.speed || 1), -1, 1) * (e.leader ? 0.4 : 1), e.flash > 0, e.leader ? 1 : 8, Math.floor(performance.now() / 70 + e.offset * 9), e.roll > 0 ? 1 - e.roll / 0.55 : 0); if (e.hp < e.maxHp) { const by = e.y + ew * 0.48 * U; cx.fillStyle = '#0a2a66aa'; cx.fillRect(e.x - bw / 2 * U, by, bw * U, 5 * U); cx.fillStyle = '#ff5a36'; cx.fillRect(e.x - bw / 2 * U, by, bw * U * Math.max(0, e.hp / e.maxHp), 5 * U); } }
+    stepFx(dt); drawFx(true);
+    for (const e of g.enemies) { const ew = e.leader ? 156 : 72 + e.tier * 4, bw = e.leader ? 104 : 52; drawJet(enemySprite(e.leader ? 4 : e.tier), e.x, e.y, ew * U, e.bank || 0, e.flash > 0, e.leader ? 1 : 8, Math.floor(performance.now() / 70 + e.offset * 9), e.roll > 0 ? (1 - e.roll / 0.55) * (e.rollDir || 1) : 0); if (e.hp < e.maxHp) { const by = e.y + ew * 0.48 * U; cx.fillStyle = '#0a2a66aa'; cx.fillRect(e.x - bw / 2 * U, by, bw * U, 5 * U); cx.fillStyle = '#ff5a36'; cx.fillRect(e.x - bw / 2 * U, by, bw * U * Math.max(0, e.hp / e.maxHp), 5 * U); } }
     const pulse = (Math.sin(performance.now() / 70) + 1) / 2;
     for (const e of g.enemies) if (e.exposed > 0) { const r = (e.leader ? 80 : 46) * U * (1 + (1 - Math.min(1, e.exposed)) * 0.15), L = 12 * U; cx.strokeStyle = e.exposed < 0.5 && pulse < 0.5 ? 'rgba(255,210,63,.4)' : '#ffd23f'; cx.lineWidth = 3 * U;
       for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { cx.beginPath(); cx.moveTo(e.x + sx * r, e.y + sy * (r - L)); cx.lineTo(e.x + sx * r, e.y + sy * r); cx.lineTo(e.x + sx * (r - L), e.y + sy * r); cx.stroke(); } }
@@ -338,7 +375,8 @@ function draw(dt) {
     for (const r of g.rockets) frameOf(ART.missile, 8, Math.floor(performance.now() / 60), r.x, r.y, (r.dmg ? 20 : 14) * U, r.a + Math.PI / 2);
     drawAllies();
     if (g.ghost > 0) { cx.strokeStyle = `rgba(143,208,255,${0.25 + pulse * 0.25})`; cx.lineWidth = 10 * U; cx.strokeRect(5 * U, 5 * U, W - 10 * U, H - 10 * U); }
-    if (!g.over && (p.inv <= 0 || Math.floor(p.inv * 12) % 2)) { const js = ART.ships[g.sh.art][g.jl]; drawJet(js.naturalWidth ? js : ART.jet, p.x, p.y, 86 * U * g.sh.size * ((js.naturalWidth || 192) / 192), p.bank, false, 1, 0, p.roll > 0 ? 1 - p.roll / ROLL_T : 0); }
+    if (!g.over && (p.inv <= 0 || Math.floor(p.inv * 12) % 2)) { const js = ART.ships[g.sh.art][g.jl]; drawJet(js.naturalWidth ? js : ART.jet, p.x, p.y, 86 * U * g.sh.size * ((js.naturalWidth || 192) / 192), p.bank, false, 1, 0, p.roll > 0 ? (1 - p.roll / ROLL_T) * (p.rollDir || 1) : 0, NOZ[g.sh.art] && NOZ[g.sh.art][g.jl], clamp((g.sf - 0.58) / 0.6, 0, 1) * 0.8 + (p.vy < -200 * U ? 0.25 : 0), BLUE_FLAME[g.sh.art] === g.jl); }
+    drawFx(false);
     // warning arrows for missiles still off-screen below, and for jets on your tail
     for (const m of g.missiles) if (!m.target && m.y > H - 30 * U) { const ax = clamp(m.x, 30 * U, W - 30 * U); cx.fillStyle = pulse > 0.5 ? '#ff2a1f' : '#fff'; cx.beginPath(); cx.moveTo(ax, H - 70 * U); cx.lineTo(ax - 22 * U, H - 34 * U); cx.lineTo(ax + 22 * U, H - 34 * U); cx.fill(); cx.fillStyle = '#0a2a66'; cx.font = `${12 * U}px "Pixel",monospace`; cx.textAlign = 'center'; cx.fillText('!', ax, H - 40 * U); }
     const incoming = g.missiles.some(m => !m.target) || lk.length; $('flaresHud').classList.toggle('alert', !!incoming && p.flares > 0); // the HUD flare count flashes red: drop them!
@@ -348,7 +386,7 @@ function draw(dt) {
     for (const f of g.floaters) { cx.globalAlpha = Math.min(1, f.life * 2); cx.fillStyle = '#0a2a66'; cx.fillText(f.s, f.x + 2, f.y + 2); cx.fillStyle = '#fff'; cx.fillText(f.s, f.x, f.y); } cx.globalAlpha = 1;
     if (p.fuel < p.maxFuel * 0.22 && !g.over && Math.floor(g.t * 4) % 2) { cx.fillStyle = '#ffd23f'; cx.font = `${12 * U}px "Pixel",monospace`; cx.fillText('LOW FUEL', W / 2, H * 0.2); }
   } else { // title screen: a lone jet cruising
-    const t = performance.now() / 1000, ph = (t % 6) / 6, tj = ART.ships[ship().art][jetLevel()]; drawJet(tj && tj.naturalWidth ? tj : ART.jet, W / 2 + Math.sin(t * 0.8) * 60 * U, H * 0.8 + Math.sin(t * 1.3) * 10 * U, 86 * U, Math.cos(t * 0.8) * 0.6, false, 1, 0, ph > 0.9 ? (ph - 0.9) * 10 : 0);
+    const t = performance.now() / 1000, ph = (t % 6) / 6, tj = ART.ships[ship().art][jetLevel()]; drawJet(tj && tj.naturalWidth ? tj : ART.jet, W / 2 + Math.sin(t * 0.8) * 60 * U, H * 0.8 + Math.sin(t * 1.3) * 10 * U, 86 * U, Math.cos(t * 0.8) * 0.6, false, 1, 0, ph > 0.9 ? (ph - 0.9) * 10 : 0, NOZ[ship().art] && NOZ[ship().art][jetLevel()], 0.6, BLUE_FLAME[ship().art] === jetLevel());
   }
   drawClouds(true);
 }

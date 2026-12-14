@@ -7,7 +7,7 @@ Edit the page text below, then run:  python3 tools/pages.py
 from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parent.parent / "public"
-VERSION = "v0.68.0"
+VERSION = "v0.69.0"
 
 HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="https://feroforge.com{path}">
@@ -55,9 +55,9 @@ guide = CS_TABS.format(a=' aria-current="page"', b="") + f"""
 <div class="eyebrow">CHECK SIX · GUIDE</div>
 <h1>How to play Check Six</h1>
 <p class="lead">Check Six is an endless jet dogfight. Enemy fighters chase you from behind. Your job is to dodge their fire, beat their missiles, shake them off your tail and shoot them down, collecting iron to upgrade your jet as you go. Here's everything you need to know, from your first flight to your hundredth.</p>
-<p class="byline">By FeroForge · Updated December 10, 2026 · About a 6 minute read</p>
+<p class="byline">By FeroForge · Updated December 13, 2026 · About a 7 minute read</p>
 
-<div class="toc"><strong>On this page</strong><a href="#goal">The goal</a><a href="#controls">Controls</a><a href="#six">Checking your six: the overshoot</a><a href="#missiles">Missiles and flares</a><a href="#rolls">Barrel rolls</a><a href="#hud">Reading the HUD</a><a href="#fuel">Fuel and health</a><a href="#iron">Earning iron</a><a href="#leaders">Squadron leaders and supply drops</a><a href="#missions">Missions and ranks</a><a href="#tips">Tips from the hangar</a></div>
+<div class="toc"><strong>On this page</strong><a href="#goal">The goal</a><a href="#controls">Controls</a><a href="#six">Checking your six: the overshoot</a><a href="#missiles">Missiles and flares</a><a href="#rolls">Barrel rolls</a><a href="#hud">Reading the HUD</a><a href="#radio">Radio support</a><a href="#fuel">Fuel and health</a><a href="#iron">Earning iron</a><a href="#leaders">Squadron leaders and supply drops</a><a href="#missions">Missions and ranks</a><a href="#tips">Tips from the hangar</a></div>
 
 <section class="split" id="goal"><div>
 <h2>The goal</h2>
@@ -98,7 +98,7 @@ guide = CS_TABS.format(a=' aria-current="page"', b="") + f"""
 </div>{shot("missile-flares", "Two missiles chase the player toward a spread of flares", "Two missiles launched. Flares out, and they're already turning away.")}</section>
 
 <h2 id="rolls">Barrel rolls</h2>
-<p>A fast sideways flick sends your jet into a barrel roll. While it's rolling, bullets and missiles pass straight through it, and it slides sideways to get out of harm's way. Rolls need to recharge between uses. The <strong>ROLL</strong> light under the HUD glows blue when one is ready.</p>
+<p>A fast sideways flick sends your jet into a barrel roll. While it's rolling, bullets and missiles pass straight through it, and it slides sideways to get out of harm's way. Rolls need to recharge between uses. The <strong>ROLL</strong> panel on the cockpit display fills up as it recharges and lights up blue with <strong>GO</strong> when a roll is ready. On a keyboard, press Q or E to roll.</p>
 <p>Rolls are your emergency button: a well-timed roll even makes a missile fly straight past you, which is perfect when you're out of flares. They also get you out of a burst of bullets you can't steer around. Enemies roll too, especially the tougher ones, so don't be surprised when a jet in your sights spins out of the way.</p>
 
 <section class="split" id="hud"><div>
@@ -109,9 +109,24 @@ guide = CS_TABS.format(a=' aria-current="page"', b="") + f"""
 <li><strong>Fuel:</strong> ten cells that slowly drain. They flash orange when you're running low.</li>
 <li><strong>Health:</strong> one cell per hit point. Armor upgrades and heavier ships add more cells.</li>
 <li><strong>Flares:</strong> how many you have ready.</li>
-<li><strong>Pilot:</strong> tap it to pause.</li></ul>
-<p>Below the bar you'll see the ROLL light, your current rank, and <strong>UPGRADE READY</strong> when you have enough iron to buy something at the next supply drop.</p>
-</div>{shot("dogfight", "The player's jet with two enemy fighters on its tail", "Two fighters on your six, and the HUD showing distance, iron, fuel, health and flares.")}</section>
+<li><strong>Rank:</strong> your pilot rank. Tap it to pause.</li>
+<li><strong>Radio:</strong> your next radio support and how charged it is. When it's full, it turns gold and <strong>CALL IN</strong> lights up next to it. See <a href="#radio">Radio support</a>.</li>
+<li><strong>Roll:</strong> fills up while your barrel roll recharges, and shows a blue <strong>GO</strong> when it's ready.</li></ul>
+<p>Below the panel you'll see <strong>UPGRADE READY</strong> when you have enough iron to buy something at the next supply drop.</p>
+</div>{shot("dogfight", "The player's jet with two enemy fighters on its tail", "Two fighters on your six, and the HUD showing distance, iron, fuel, health, flares, radio support and the roll.")}</section>
+
+<h2 id="radio">Radio support</h2>
+<p>Every enemy you shoot down charges your radio. The <strong>RADIO</strong> bar on the cockpit panel fills up and shows which support is on its way. A squadron leader charges it five times as much as a regular jet, and long combos add a bit extra. When the bar is full it turns gold: tap <strong>CALL IN</strong> (or the radio bar) to use it, or press <strong>R</strong> on a keyboard. After you use one, a new random support starts charging.</p>
+<table class="stats"><thead><tr><th>Support</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Watch My Six</td><td>A friendly fighter flies with you for 15 seconds. The panel counts the seconds down.</td></tr>
+<tr><td>Thunder Strike</td><td>Allied jets make a devastating strafing run across the sky.</td></tr>
+<tr><td>Ghost Protocol</td><td>Enemy missiles lose their lock for 8 seconds.</td></tr>
+<tr><td>Lifeline</td><td>A friendly aircraft drops off fuel and repairs.</td></tr>
+<tr><td>Iron Rain</td><td>An allied aircraft fires a barrage of missiles.</td></tr>
+<tr><td>Clear Skies</td><td>Wipes out every incoming enemy bullet and missile.</td></tr>
+<tr><td>Return to Base</td><td>A supply drop: a chance to buy upgrades in the middle of a flight.</td></tr>
+</tbody></table>
+<p>Save it for when you need it. A gold radio bar is your way out of a squadron leader's missile volley.</p>
 
 <h2 id="fuel">Fuel and health</h2>
 <p><strong>Fuel</strong> burns the whole time you fly. A full standard tank lasts a little over 40 seconds on its own, so you need to keep grabbing the <strong>fuel canisters</strong> that drift down the screen. Each one refills a good chunk of the gauge. Running dry ends the flight, so when the cells start flashing, make fuel your top priority, even over a kill.</p>
@@ -427,6 +442,10 @@ news = """
 <h1>News &amp; development notes</h1>
 <p class="lead">What we're working on and what's changed in our games. For Colonial Companions, see the <a href="/#colonial">development journal</a>.</p>
 <div class="cards">
+<a class="tile" href="/news/check-six-cockpit-and-music/"><div class="eyebrow">CHECK SIX · DECEMBER 13, 2026</div><strong>A cleaner cockpit and a calmer soundtrack</strong><small>Radio support and the barrel roll move into the cockpit panel, three new flight tracks join the theme, and the music stays steady instead of speeding up.</small></a>
+<a class="tile" href="/news/ferowrangler-launch/"><div class="eyebrow">FEROWRANGLER · DECEMBER 13, 2026</div><strong>Introducing FeroWrangler</strong><small>Our free sprite sheet tool: messy and AI-made sheets in, clean, lined-up, game-ready animations out.</small></a>
+<a class="tile" href="/news/check-six-plane-animation/"><div class="eyebrow">CHECK SIX · DECEMBER 12, 2026</div><strong>Planes that bank and roll in 3D</strong><small>Jets that bank and barrel roll in 3D, live afterburners, smoke trails from damaged planes and sparks on every hit, and fairer missiles after the first boss.</small></a>
+<a class="tile" href="/news/colonial-companions-museum-update/"><div class="eyebrow">COLONIAL COMPANIONS · DECEMBER 12, 2026</div><strong>The museum, the battlefield and the town</strong><small>Version 0.4: a museum with 30 real Revolutionary War artifacts to find, an old battlefield and a town to explore, Max's Shop, rain and snow, and a much faster download.</small></a>
 <a class="tile" href="/news/check-six-flight-update/"><div class="eyebrow">CHECK SIX · DECEMBER 10, 2026</div><strong>Smoother dogfights, health drops and a new cockpit</strong><small>The biggest Check Six update so far: reworked flying, a proper overshoot, health canisters, a tougher opening, full screen on phones and a brand new HUD.</small></a>
 </div>
 """

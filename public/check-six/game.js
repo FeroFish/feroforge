@@ -80,66 +80,65 @@ let NOISE = null;
 function noise(d, v = 0.12, at = 0, bus = null, hp = 0) { if (S.muted || !audio()) return; try { if (!NOISE) { const n = AC.sampleRate * 1, b = AC.createBuffer(1, n, AC.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; NOISE = b; }
   const t = at || AC.currentTime, s = AC.createBufferSource(), g = AC.createGain(); s.buffer = NOISE; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); let node = s;
   if (hp) { const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; node = s.connect(f); } node.connect(g).connect(bus || SFXBUS); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.02); } catch (e) {} }
-/* ---------- music: four original chiptune tracks, written for Check Six ----------
-   Three flight themes take turns (each plays a couple of loops, then hands over at the end of a phrase) so no
-   tune wears out, and a boss theme cuts in at the next bar when a squadron leader shows up. How hard the music
-   drives follows the fight: calmer in the menus, then busier drums, a heavier lead and crashes as the threat
-   rises or a missile locks on. Notes are written as names ("E5"), '.' holds the previous note, '-' is a rest. */
+/* ---------- music: original chiptune tracks, written for Check Six ----------
+   Flight themes take turns (each plays a couple of loops, then hands over at the end of a phrase) so no tune wears
+   out. Every flight opens with the Check Six theme. All of them share one tempo and one steady arrangement: calm in
+   the menus, then drums and the lead melody in flight. A squadron leader brings in its own theme, in a minor key at
+   the same pace. Notes are written as names ("E5"), '.' holds the previous note, '-' is a rest. */
 const SONGS = {
   sixer: { name: 'Check Six', bpm: 150, roots: ['A2', 'F2', 'C3', 'G2'], chords: [['A4', 'C5', 'E5'], ['F4', 'A4', 'C5'], ['G4', 'C5', 'E5'], ['G4', 'B4', 'D5']],
     bass: 'RRORRRORRRORRROF', lead: [
       'E5 . E5 . A5 . E5 . G5 . E5 . D5 . C5 .', 'C5 . C5 . F5 . C5 . E5 . C5 . A4 . C5 .', 'G5 . G5 . E5 . C5 . D5 . E5 . G5 . A5 .', 'B5 . . . G5 . D5 . G5 . A5 . B5 . D6 .',
       'E5 . . D5 E5 . C5 . A4 . . . C5 . D5 .', 'C5 . . A4 C5 . F5 . E5 . D5 . C5 . . .', 'C5 . D5 . E5 . G5 . E5 . D5 . C5 . D5 .', 'D5 . . . B4 . D5 . G5 . . F5 D5 . B4 .'] },
-  burner: { name: 'Afterburner', bpm: 156, roots: ['D2', 'A#2', 'C3', 'A2'], chords: [['D5', 'F5', 'A5'], ['A#4', 'D5', 'F5'], ['C5', 'E5', 'G5'], ['A4', 'C#5', 'E5']],
-    bass: 'R.RR.RR.R.RR.ROF', lead: [
-      'D5 . F5 . A5 . D6 . C6 . A5 . F5 . A5 .', 'D5 . F5 . A#5 . D6 . C6 . A#5 . F5 . A#5 .', 'E5 . G5 . C6 . E6 . D6 . C6 . G5 . E5 .', 'C#5 . E5 . A5 . C#6 . E6 . . . C#6 . A5 .',
-      'A5 . . . . . G5 F5 G5 . A5 . D5 . . .', 'F5 . . . . . E5 D5 E5 . F5 . A#4 . . .', 'G5 . . . . . F5 E5 F5 . G5 . C6 . . .', 'E5 . . . C#5 . . . A4 . . . E5 . G5 .'] },
-  bandit: { name: 'Bandit', bpm: 148, roots: ['E2', 'C2', 'G2', 'D2'], chords: [['E4', 'G4', 'B4'], ['E4', 'G4', 'C5'], ['D4', 'G4', 'B4'], ['D4', 'F#4', 'A4']],
-    bass: 'R..R..R.R..R..O.', lead: [
-      'E5 . . G5 . . B5 . A5 . G5 . E5 . . .', 'E5 . . G5 . . C6 . B5 . G5 . E5 . . .', 'D5 . . G5 . . B5 . D6 . B5 . G5 . A5 .', 'F#5 . . A5 . . D6 . C6 . A5 . F#5 . D5 .',
-      'B5 . B5 . A5 . G5 . A5 . . . E5 . . .', 'C6 . C6 . B5 . G5 . B5 . . . E5 . . .', 'D6 . D6 . C6 . B5 . C6 . B5 . G5 . B5 .', 'A5 . . . F#5 . . . D5 . E5 . F#5 . A5 .'] },
-  boss: { name: 'Squadron Leader', bpm: 172, boss: true, roots: ['C3', 'C#3', 'C3', 'A#2', 'C3', 'G#2', 'G2', 'G2'],
-    chords: [['C5', 'D#5', 'G5'], ['C#5', 'F5', 'G#5'], ['C5', 'D#5', 'G5'], ['A#4', 'D5', 'F5'], ['C5', 'D#5', 'G5'], ['G#4', 'C5', 'D#5'], ['G4', 'B4', 'D5'], ['G4', 'B4', 'D5']],
-    bass: 'RRRRRRRRRRRRORFR', lead: [
-      'C6 . G5 . C6 . G5 . D#6 . D6 . C6 . G5 .', 'C#6 . G#5 . C#6 . G#5 . F6 . D#6 . C#6 . G#5 .', 'C6 . G5 . C6 . G5 . D#6 . F6 . G6 . . .', 'F6 . D6 . A#5 . D6 . F6 . . . D6 . A#5 .',
-      'G5 . . . . . . . G#5 . G5 . F5 . D#5 .', 'C5 . . . . . . . D#5 . F5 . G5 . G#5 .', 'B5 . . . G5 . . . D6 . . . B5 . . .', 'D6 . C6 . B5 . G5 . F5 . D5 . B4 . G4 .'] },
+  wingman: { name: 'Wingman', bpm: 150, roots: ['C3', 'G2', 'A2', 'F2'], chords: [['C5', 'E5', 'G5'], ['B4', 'D5', 'G5'], ['A4', 'C5', 'E5'], ['A4', 'C5', 'F5']],
+    bass: 'R.ORR.ORR.ORR.OF', lead: [
+      'E5 . G5 . C6 . G5 . E5 . G5 . D5 . C5 .', 'D5 . G5 . B5 . G5 . D5 . G5 . B4 . D5 .', 'C5 . E5 . A5 . E5 . C6 . B5 . A5 . E5 .', 'F5 . . . A5 . C6 . A5 . G5 . F5 . E5 .',
+      'G5 . . E5 G5 . C6 . G5 . . . E5 . D5 .', 'D5 . . B4 D5 . G5 . F5 . E5 . D5 . . .', 'E5 . C5 . E5 . A5 . G5 . E5 . C5 . E5 .', 'F5 . . . E5 . . . D5 . . . G5 . B5 .'] },
+  tailspin: { name: 'Tailspin', bpm: 150, roots: ['E2', 'C3', 'G2', 'D3'], chords: [['G4', 'B4', 'E5'], ['G4', 'C5', 'E5'], ['G4', 'B4', 'D5'], ['F#4', 'A4', 'D5']],
+    bass: 'RRORRRORRRORRROF', lead: [
+      'B5 . G5 . E5 . G5 . B5 . E6 . D6 . B5 .', 'C6 . G5 . E5 . G5 . C6 . E6 . D6 . C6 .', 'B5 . . . G5 . D5 . G5 . A5 . B5 . D6 .', 'A5 . . . F#5 . D5 . F#5 . A5 . D6 . A5 .',
+      'E6 . . D6 E6 . B5 . G5 . . . B5 . D6 .', 'E6 . . D6 C6 . G5 . E5 . . . G5 . C6 .', 'D6 . B5 . G5 . B5 . D6 . E6 . D6 . B5 .', 'A5 . . . F#5 . . . E5 . F#5 . A5 . B5 .'] },
+  bluesky: { name: 'Blue Sky', bpm: 150, roots: ['D3', 'A2', 'B2', 'G2'], chords: [['F#4', 'A4', 'D5'], ['E4', 'A4', 'C#5'], ['F#4', 'B4', 'D5'], ['G4', 'B4', 'D5']],
+    bass: 'R.R.ROR.R.R.ROFO', lead: [
+      'A5 . . . F#5 . A5 . D6 . . . C#6 . A5 .', 'C#6 . . . A5 . E5 . A5 . . . E5 . C#5 .', 'D5 . F#5 . B5 . . . A5 . F#5 . D5 . F#5 .', 'G5 . . . A5 . B5 . D6 . . . B5 . A5 .',
+      'F#5 . F#5 . E5 . D5 . E5 . F#5 . A5 . . .', 'E5 . E5 . D5 . C#5 . D5 . E5 . A5 . . .', 'B5 . . . A5 . F#5 . D5 . F#5 . A5 . B5 .', 'D6 . . . B5 . . . G5 . A5 . B5 . C#6 .'] },
+  boss: { name: 'Squadron Leader', bpm: 150, boss: true, roots: ['C3', 'G#2', 'D#3', 'A#2'], chords: [['C5', 'D#5', 'G5'], ['C5', 'D#5', 'G#5'], ['A#4', 'D#5', 'G5'], ['A#4', 'D5', 'F5']],
+    bass: 'RRORRRORRRORRROF', lead: [
+      'G5 . . . G5 . D#5 . G5 . C6 . A#5 . G5 .', 'G#5 . . . G#5 . D#5 . G#5 . C6 . A#5 . G#5 .', 'G5 . A#5 . D#6 . A#5 . G5 . A#5 . D#5 . G5 .', 'F5 . . . D5 . F5 . A#5 . . . A#5 . C6 .',
+      'C6 . . A#5 C6 . G5 . D#5 . . . G5 . C6 .', 'C6 . . A#5 G#5 . D#5 . C5 . . . D#5 . G#5 .', 'A#5 . G5 . D#5 . G5 . A#5 . D#6 . D6 . A#5 .', 'D6 . . . C6 . . . A#5 . . . G5 . . .'] },
 };
-const FLIGHT = ['sixer', 'burner', 'bandit'];
+const FLIGHT = ['sixer', 'wingman', 'tailspin', 'bluesky'];
 const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
 const midi = n => NOTE[n.slice(0, -1)] + 12 * (+n.slice(-1) + 1), hz = m => 440 * Math.pow(2, (m - 69) / 12);
 for (const k in SONGS) { const s = SONGS[k]; s.r = s.roots.map(midi); s.c = s.chords.map(c => c.map(midi)); s.l = s.lead.map(row => row.split(' ').map(t => t === '.' ? -1 : t === '-' ? 0 : midi(t))); }
-const DRUMS = { // k kick, s snare, h hats (x = closed, o = open); [calm, flight, intense]
-  k: ['x.......x.......', 'x.....x.x.......', 'x.x...x.x.x...x.'], s: ['................', '....x.......x...', '....x.......x..x'], h: ['x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx', 'xxxxxxoxxxxxxxox'] };
-const BOSS_DRUMS = { k: 'x.x.x.x.x.x.x.x.', s: '....x.......x...', h: 'xxxxxxoxxxxxxxox' }, FILL = '....x...x.xxxxxx';
+const DRUMS = { // k kick, s snare, h hats (x = closed, o = open); [menus, flight]
+  k: ['x.......x.......', 'x.....x.x.......'], s: ['................', '....x.......x...'], h: ['x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx'] }, FILL = '....x...x.xxxxxx';
 const MUS = { on: false, next: 0, step: 0, song: 'sixer', loops: 0, want: null, heat: 0.25, last: '' };
 function pickFlight() { const pool = FLIGHT.filter(k => k !== MUS.last && k !== MUS.song); return pool[Math.floor(Math.random() * pool.length)] || 'sixer'; }
 function musicStep(t) { const so = SONGS[MUS.song], sd = 60 / so.bpm / 4, i = MUS.step, bar = Math.floor(i / 16), s = i % 16, nb = so.r.length, c = bar % nb, B = MUSBUS;
-  const heat = so.boss ? 1 : MUS.heat, lvl = heat < 0.35 ? 0 : heat < 0.75 ? 1 : 2, fill = bar % 8 === 7 && heat >= 0.35;
-  const K = so.boss ? BOSS_DRUMS.k : DRUMS.k[lvl], Sn = fill ? FILL : so.boss ? BOSS_DRUMS.s : DRUMS.s[lvl], Hh = so.boss ? BOSS_DRUMS.h : DRUMS.h[lvl];
+  const lvl = MUS.heat >= 0.35 ? 1 : 0, fill = bar % 8 === 7 && lvl === 1; // two steady levels: menus and flight. The music never speeds up or piles on.
+  const K = DRUMS.k[lvl], Sn = fill ? FILL : DRUMS.s[lvl], Hh = DRUMS.h[lvl];
   if (K[s] === 'x') tone(160, 0.17, 'sine', 0.34, -120, t, B);
   if (Sn[s] === 'x') { noise(0.14, fill && s > 8 ? 0.1 + (s - 8) * 0.008 : 0.15, t, B, 1400); tone(190, 0.07, 'triangle', 0.08, -60, t, B); }
   if (Hh[s] !== '.') noise(Hh[s] === 'o' ? 0.16 : 0.03, s % 2 ? 0.03 : 0.05, t, B, 7000);
-  if (s === 0 && (bar % 4 === 0 && heat >= 0.75 || so.boss && bar % 2 === 0)) noise(0.9, 0.07, t, B, 4000); // crash
-  const bc = so.bass[s]; if (bc !== '.') { const r = so.r[c] + (bc === 'O' ? 12 : bc === 'F' ? 7 : 0); tone(hz(r), sd * 0.9, 'triangle', 0.22, 0, t, B); if (heat >= 0.75) tone(hz(r), sd * 0.6, 'square', 0.025, 0, t, B); }
-  const ch = so.c[c]; tone(hz(ch[s % 3] + (heat >= 0.75 && s % 8 >= 4 ? 12 : 0)), sd * 0.85, 'square', 0.022, 0, t, B); // arpeggio climbs an octave when it's hot
-  if (heat >= 0.35) { const row = so.l[bar % so.l.length], n = row[s]; if (n > 0) { let len = 1; while (s + len < 16 && row[s + len] < 0) len++; const d = sd * len * 0.95;
+  const bc = so.bass[s]; if (bc !== '.') { const r = so.r[c] + (bc === 'O' ? 12 : bc === 'F' ? 7 : 0); tone(hz(r), sd * 0.9, 'triangle', 0.22, 0, t, B); }
+  const ch = so.c[c]; tone(hz(ch[s % 3]), sd * 0.85, 'square', 0.022, 0, t, B);
+  if (lvl === 1) { const row = so.l[bar % so.l.length], n = row[s]; if (n > 0) { let len = 1; while (s + len < 16 && row[s + len] < 0) len++; const d = sd * len * 0.95;
     tone(hz(n), d, 'square', 0.042, 0, t, B); tone(hz(n) * 1.006, d, 'square', 0.018, 0, t, B); // a slightly detuned double makes it sing
-    if (heat >= 0.75) tone(hz(n - 12), d, 'sawtooth', 0.028, 0, t, B); } } // and a growl an octave down in a hot fight
+  } }
   return sd; }
 function musicTick() { if (!MUS.on || !AC || S.muted || (S.musicVol ?? 50) <= 0) { if (AC) MUS.next = AC.currentTime + 0.05; return; }
   // what the music should be doing right now
   const boss = state === 'play' && G && !G.over && G.enemies.some(e => e.leader), inFlight = (state === 'play' || state === 'paused') && G && !G.over;
-  const th = inFlight ? clamp(threat() / 30, 0, 1) : 0, lock = inFlight && G.enemies.some(e => e.locking) || inFlight && G.missiles.some(m => !m.target);
-  const target = !inFlight ? 0.25 : state === 'paused' ? 0.3 : Math.min(1, 0.5 + th * 0.35 + (lock ? 0.3 : 0));
-  MUS.heat += (target - MUS.heat) * 0.08;
+  MUS.heat = inFlight && state !== 'paused' ? 0.5 : 0.25;
   if (boss && !SONGS[MUS.song].boss) MUS.want = 'boss'; else if (!boss && SONGS[MUS.song].boss) MUS.want = pickFlight();
   if (MUS.next < AC.currentTime) MUS.next = AC.currentTime + 0.05;
   while (MUS.next < AC.currentTime + 0.25) {
     const s16 = MUS.step % 16, so = SONGS[MUS.song], len = so.l.length * 16;
-    if (s16 === 0 && MUS.want) { MUS.last = MUS.song; MUS.song = MUS.want; MUS.want = null; MUS.step = 0; MUS.loops = 0; if (SONGS[MUS.song].boss) noise(1.1, 0.09, MUS.next, MUSBUS, 3000); } // switch on the beat
+    if (s16 === 0 && MUS.want) { MUS.last = MUS.song; MUS.song = MUS.want; MUS.want = null; MUS.step = 0; MUS.loops = 0; } // switch on the beat
     MUS.next += musicStep(MUS.next); MUS.step++;
     if (MUS.step >= len) { MUS.step = 0; MUS.loops++; if (!so.boss && MUS.loops >= 2) MUS.want = pickFlight(); } } }
-function startMusic() { if (MUS.on) return; if (!audio()) return; MUS.on = true; MUS.song = FLIGHT[Math.floor(Math.random() * FLIGHT.length)]; MUS.next = AC.currentTime + 0.1; }
+function startMusic() { if (MUS.on) return; if (!audio()) return; MUS.on = true; MUS.song = 'sixer'; MUS.next = AC.currentTime + 0.1; }
 setInterval(musicTick, 60);
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, startMusic, { passive: true }); // browsers only allow sound after a tap or key press
 const SFX = { shot: () => tone(880, 0.05, 'square', 0.02, -300), hit: () => { noise(0.25, 0.2); tone(120, 0.2, 'sawtooth', 0.08, -60); }, boom: () => { noise(0.6, 0.25); tone(90, 0.5, 'triangle', 0.12, -50); }, flare: () => { noise(0.3, 0.08); tone(1200, 0.3, 'sine', 0.04, 900); }, coin: () => tone(1320, 0.08, 'square', 0.03, 400), fuel: () => { tone(520, 0.1, 'triangle', 0.06, 300); tone(780, 0.15, 'triangle', 0.05, 200); }, warn: () => tone(1500, 0.09, 'square', 0.035), up: () => { tone(660, 0.1, 'square', 0.05); setTimeout(() => tone(990, 0.15, 'square', 0.05), 90); } };
@@ -343,7 +342,7 @@ function damage(n) {
 const ROLL_T = 0.5;
 function doRoll(dir) {
   if (state !== 'play' || !G) return; const p = G.p; if (p.roll > 0 || p.rollCd > 0) return;
-  p.roll = ROLL_T; p.rollDir = dir; p.rollCd = ROLL_T + Math.max(0.9, 2.4 - S.up.engine * 0.18) * (G.jl >= 4 ? 0.75 : 1) * G.sh.roll; const ntx = clamp(p.x + dir * 150 * U, 32 * U, W - 32 * U); if (drag) drag.sx += ntx - p.tx; p.tx = ntx;
+  p.roll = ROLL_T; p.rollDir = dir; p.rollCd = p.rollMax = ROLL_T + Math.max(0.9, 2.4 - S.up.engine * 0.18) * (G.jl >= 4 ? 0.75 : 1) * G.sh.roll; const ntx = clamp(p.x + dir * 150 * U, 32 * U, W - 32 * U); if (drag) drag.sx += ntx - p.tx; p.tx = ntx;
   tone(300, 0.35, 'sawtooth', 0.03, 500); buzz(15);
   if (S.tut < 4 && S.tut >= 3) { S.tut = 4; save(); }
 }
@@ -364,7 +363,7 @@ function endRun(why) {
   while (S.missions.length < 3) S.missions.push(newMission(S.missions.map(m => m.k)));
   S.coins += bonus; save(); // flight iron was banked as it was collected
   setTimeout(() => {
-    $('hud').hidden = true; $('specialBtn').hidden = true; $('specialTimer').textContent = ''; $('combo').textContent = '';
+    $('hud').hidden = true; $('specialTimer').textContent = ''; $('combo').textContent = '';
     $('overTitle').textContent = why; $('overNew').innerHTML = isBest ? '<p class="new">New best score!</p>' : '';
     $('oScore').textContent = score.toLocaleString(); $('oBest').textContent = S.best.toLocaleString(); $('oDist').textContent = `${Math.floor(g.dist).toLocaleString()} m`; $('oKills').textContent = g.kills;
     $('oCoins').textContent = `${g.coins}${bonus ? ` + ${bonus} mission bonus` : ''}`; save();
@@ -473,13 +472,13 @@ function draw(dt) {
 
 /* ---------- specials: rare radio crates dropped by shot-down jets. Carry one at a time, call it in when you need it ---------- */
 const SPECIALS = [
-  { k: 'six', name: 'Watch My Six', short: 'WATCH MY SIX', desc: 'Friendly fighter assists for 15 seconds' },
-  { k: 'thunder', name: 'Thunder Strike', short: 'THUNDER STRIKE', desc: 'Allied jets perform a devastating strafing run' },
-  { k: 'ghost', name: 'Ghost Protocol', short: 'GHOST PROTOCOL', desc: 'Enemy missiles temporarily lose tracking' },
-  { k: 'lifeline', name: 'Lifeline', short: 'LIFELINE', desc: 'Friendly aircraft delivers fuel and repairs' },
-  { k: 'rain', name: 'Iron Rain', short: 'IRON RAIN', desc: 'Allied aircraft launches a barrage of missiles' },
-  { k: 'clear', name: 'Clear Skies', short: 'CLEAR SKIES', desc: 'Clears incoming enemy projectiles' },
-  { k: 'rtb', name: 'Return to Base', short: 'RETURN TO BASE', desc: 'A chance to visit the upgrade menu' }];
+  { k: 'six', tag: 'WINGMAN', name: 'Watch My Six', short: 'WATCH MY SIX', desc: 'Friendly fighter assists for 15 seconds' },
+  { k: 'thunder', tag: 'THUNDER', name: 'Thunder Strike', short: 'THUNDER STRIKE', desc: 'Allied jets perform a devastating strafing run' },
+  { k: 'ghost', tag: 'GHOST', name: 'Ghost Protocol', short: 'GHOST PROTOCOL', desc: 'Enemy missiles temporarily lose tracking' },
+  { k: 'lifeline', tag: 'LIFELINE', name: 'Lifeline', short: 'LIFELINE', desc: 'Friendly aircraft delivers fuel and repairs' },
+  { k: 'rain', tag: 'IRON RAIN', name: 'Iron Rain', short: 'IRON RAIN', desc: 'Allied aircraft launches a barrage of missiles' },
+  { k: 'clear', tag: 'CLEAR SKY', name: 'Clear Skies', short: 'CLEAR SKIES', desc: 'Clears incoming enemy projectiles' },
+  { k: 'rtb', tag: 'RTB', name: 'Return to Base', short: 'RETURN TO BASE', desc: 'A chance to visit the upgrade menu' }];
 const SPEC = Object.fromEntries(SPECIALS.map(x => [x.k, x]));
 const SIX_T = 15, GHOST_T = 8;
 const CHARGE_MAX = 14; // about 14 kills, or fewer with squadron leaders and long combos
@@ -488,12 +487,14 @@ const specialReady = () => !!(G && G.charge >= CHARGE_MAX);
 function chargeSpecial(n, at) {
   const g = G, was = specialReady(); g.charge = Math.min(CHARGE_MAX, g.charge + n); updSpecialBtn();
   if (!was && specialReady()) { SFX.up(); buzz(40); banner(`${SPEC[g.special].short} READY`); if (at) burst(g.p.x, g.p.y, 16, '#8fd0ff');
-    if (!S.specialSeen) { S.specialSeen = true; save(); hint(`${SPEC[g.special].name}: ${SPEC[g.special].desc}. Tap it to call it in!`, 4.5); } }
+    if (!S.specialSeen) { S.specialSeen = true; save(); hint(`${SPEC[g.special].name}: ${SPEC[g.special].desc}. Tap CALL IN on the panel up top to use it!`, 4.5); } }
 }
-function updSpecialBtn() { const on = !!(G && G.special && state === 'play'), b = $('specialBtn'); b.hidden = !on; if (!on) return;
-  const ready = specialReady(); b.classList.toggle('ready', ready); b.style.setProperty('--c', (G.charge / CHARGE_MAX * 100).toFixed(1) + '%');
-  $('specialName').textContent = SPEC[G.special].short; $('specialTop').textContent = ready ? 'CALL IN' : 'CHARGING';
-  b.setAttribute('aria-label', ready ? `Call in ${SPEC[G.special].name}` : `${SPEC[G.special].name} charging, ${Math.floor(G.charge / CHARGE_MAX * 100)} percent`); }
+function updSpecialBtn() { // the RADIO row of the cockpit panel: charge meter with the support's name, and the call-in button
+  const b = $('radioBar'), c = $('callBtn'), on = !!(G && G.special && state === 'play');
+  b.classList.toggle('none', !on); if (!on) { b.style.setProperty('--c', 0); b.classList.remove('ready'); c.classList.remove('ready'); $('specialName').textContent = 'NONE YET'; $('specialTop').textContent = '----'; return; }
+  const ready = specialReady(), pct = Math.floor(G.charge / CHARGE_MAX * 100); b.classList.toggle('ready', ready); c.classList.toggle('ready', ready); b.style.setProperty('--c', (G.charge / CHARGE_MAX).toFixed(3));
+  $('specialName').textContent = SPEC[G.special].tag; $('specialTop').textContent = ready ? 'CALL IN' : pct + '%';
+  const lab = ready ? `Call in ${SPEC[G.special].name}` : `${SPEC[G.special].name} charging, ${pct} percent`; b.setAttribute('aria-label', lab); c.setAttribute('aria-label', lab); }
 // an allied jet: the player's own ship, painted blue
 function ally(x, y, vx, vy, extra = {}) { const a = { x, y, vx, vy, t: 0, life: 6, w: 70, ...extra }; G.allies.push(a); return a; }
 function useSpecial(force) {
@@ -523,7 +524,7 @@ function updSpecials(dt) {
       a.fire -= dt; let tgt = null, bd = 1e9; for (const e of g.enemies) { const d = dist(a, e); if (d < bd && e.y > 0 && e.y < H) { bd = d; tgt = e; } }
       if (!leaving && a.fire <= 0 && tgt) { a.fire = 0.16; const ang = Math.atan2(tgt.y - a.y, tgt.x - a.x), sp = 1000 * U; g.abullets.push({ x: a.x + Math.cos(ang) * 30 * U, y: a.y + Math.sin(ang) * 30 * U, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, dmg: 1.5 }); if (Math.random() < 0.3) SFX.shot(); }
       if (leaving && a.y < -120 * U) a.life = 0; else a.life = 99;
-      $('specialTimer').textContent = leaving ? '' : `WINGMAN ${Math.ceil(SIX_T - a.t)}s`;
+      $('specialTimer').textContent = leaving ? '' : `${Math.ceil(SIX_T - a.t)}s`;
     } else if (a.kind === 'strafe') { // a line of tracers rakes every jet it passes
       a.y += a.vy * dt; a.life -= dt; if (Math.random() < 0.9) g.abullets.push({ x: a.x + rnd(-26, 26) * U, y: a.y - 40 * U, vx: 0, vy: -1500 * U, dmg: 0, fx: true });
       for (const e of g.enemies) if (!a.hits.has(e) && !e.dead && Math.abs(e.y - a.y) < 50 * U && Math.abs(e.x - a.x) < W * 0.22) { a.hits.add(e); e.hp -= e.leader ? e.maxHp * 0.5 : 999; e.flash = 0.2; boom(e.x, e.y, 70); if (e.hp <= 0) kill(e); }
@@ -538,7 +539,7 @@ function updSpecials(dt) {
     }
   }
   g.allies = g.allies.filter(a => a.life > 0); if (g.wing && !g.allies.includes(g.wing)) { g.wing = null; $('specialTimer').textContent = ''; }
-  if (g.ghost > 0) $('specialTimer').textContent = `GHOST PROTOCOL ${Math.ceil(g.ghost)}s`; else if (!g.wing && $('specialTimer').textContent.startsWith('GHOST')) $('specialTimer').textContent = '';
+  if (g.ghost > 0) { $('specialTimer').textContent = `${Math.ceil(g.ghost)}s`; g.tk = 'ghost'; } else if (!g.wing && g.tk === 'ghost') { $('specialTimer').textContent = ''; g.tk = ''; }
   for (const b of g.abullets) { b.x += b.vx * dt; b.y += b.vy * dt; if (b.fx) continue;
     for (const e of g.enemies) if (!e.dead && !b.dead && Math.abs(b.x - e.x) < (e.leader ? 70 : 34) * U && Math.abs(b.y - e.y) < (e.leader ? 48 : 32) * U) { b.dead = true; e.hp -= b.dmg; e.flash = 0.08; if (e.hp <= 0) kill(e); } }
   g.abullets = g.abullets.filter(b => !b.dead && b.y > -40 && b.y < H + 40 && b.x > -40 && b.x < W + 40); g.enemies = g.enemies.filter(e => !e.dead);
@@ -567,7 +568,7 @@ function updHud(force) {
   $('combo').textContent = G.combo > 1 ? `COMBO x${G.combo}` : '';
   const hpKey = p.hp + '/' + p.maxHp; if (force || hudCache.hp !== hpKey) { hudCache.hp = hpKey; $('hp').innerHTML = Array.from({ length: p.maxHp }, (_, i) => `<i class="${i < p.hp ? 'on' : ''}"></i>`).join(''); $('hp').classList.toggle('low', p.hp <= 1); }
   const cells = Math.ceil(clamp(p.fuel / p.maxFuel, 0, 1) * 10); if (force || hudCache.cells !== cells) { hudCache.cells = cells; [...$('fuel').children].forEach((c, i) => c.classList.toggle('on', i < cells)); } $('fuel').classList.toggle('low', p.fuel < p.maxFuel * 0.22);
-  $('roll').classList.toggle('ready', p.rollCd <= 0); const ur = canAfford(); if (hudCache.ur !== ur) { hudCache.ur = ur; $('upReady').hidden = !ur; }
+  { const rr = p.rollCd <= 0, rv = $('rollVal'); rv.classList.toggle('ready', rr); rv.style.setProperty('--r', rr ? 1 : clamp(1 - p.rollCd / (p.rollMax || 1), 0, 1).toFixed(2)); } const ur = canAfford(); if (hudCache.ur !== ur) { hudCache.ur = ur; $('upReady').hidden = !ur; }
 }
 
 /* ---------- input: drag to fly, tap to flare ---------- */
@@ -580,9 +581,9 @@ cv.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id |
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy)); const k = 1.35; G.p.tx = clamp(drag.sx + dx * k, 20, W - 20); G.p.ty = clamp(drag.sy + dy * k, H * 0.26, H * 0.84); });
 const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; if (drag.moved < 12 && performance.now() - drag.t < 260) dropFlares(); else if (!drag.rolled && Math.abs(drag.vx || 0) > FLICK * 0.8) doRoll(Math.sign(drag.vx)); drag = null; };
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', () => { drag = null; });
-$('specialBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); useSpecial(); });
+for (const id of ['radioBar', 'callBtn']) $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); useSpecial(); });
 const keys = {};
-addEventListener('keydown', e => { if (e.target && e.target.type === 'range') return; keys[e.key] = true; if (e.key === ' ' || e.key === 'f') { e.preventDefault(); dropFlares(); } if (e.key === 'q' || e.key === 'Q') doRoll(-1); if (e.key === 'e' || e.key === 'E') doRoll(1); if (e.key === 'Escape' || e.key === 'p') togglePause(); if (e.key === 'c' || e.key === 'C' || e.key === 'Enter') { e.preventDefault(); useSpecial(); } });
+addEventListener('keydown', e => { if (e.target && e.target.type === 'range') return; keys[e.key] = true; if (e.key === ' ' || e.key === 'f') { e.preventDefault(); dropFlares(); } if (e.key === 'r' || e.key === 'R') useSpecial(); if (e.key === 'q' || e.key === 'Q') doRoll(-1); if (e.key === 'e' || e.key === 'E') doRoll(1); if (e.key === 'Escape' || e.key === 'p') togglePause(); if (e.key === 'c' || e.key === 'C' || e.key === 'Enter') { e.preventDefault(); useSpecial(); } });
 addEventListener('keyup', e => { keys[e.key] = false; });
 function keySteer(dt) { if (!G || state !== 'play') return; const s = 520 * U * dt, p = G.p; if (keys.ArrowLeft || keys.a) p.tx -= s; if (keys.ArrowRight || keys.d) p.tx += s; if (keys.ArrowUp || keys.w) p.ty -= s; if (keys.ArrowDown || keys.s) p.ty += s; p.tx = clamp(p.tx, 20, W - 20); p.ty = clamp(p.ty, H * 0.26, H * 0.84); }
 

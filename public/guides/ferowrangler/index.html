@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FeroWrangler guide: clean up and line up sprite sheets | FeroForge</title><meta name="description" content="How to use FeroWrangler, FeroForge's free sprite sheet tool: find every frame, skip labels, line animations up, clean edges and export for Godot, Unity, GameMaker and Phaser."><link rel="canonical" href="https://feroforge.com/guides/ferowrangler/">
+<meta property="og:title" content="FeroWrangler guide: clean up and line up sprite sheets | FeroForge"><meta property="og:description" content="How to use FeroWrangler, FeroForge's free sprite sheet tool: find every frame, skip labels, line animations up, clean edges and export for Godot, Unity, GameMaker and Phaser."><meta property="og:type" content="article">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#080b09"><link rel="stylesheet" href="/style.css"></head>
+<body class="docpage"><header><a class="brand" href="/"><img src="/assets/emblem.webp" alt=""><strong>Fero<span>Forge</span></strong></a><nav aria-label="Main navigation"><a href="/#home">Home</a><a href="/#colonial">Colonial Companions</a><a href="/#checksix">Check Six</a><a href="/#palette">FeroPalette</a><a href="/#wrangler">FeroWrangler</a><a href="/about/">About</a></nav><a class="social" href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer" aria-label="FeroForge on X">𝕏</a></header>
+<main class="doc"><nav class="guidetabs" aria-label="FeroWrangler"><a href="/guides/ferowrangler/" aria-current="page">Guide</a><a href="/news/ferowrangler-launch/">Launch notes</a><a href="/ferowrangler/" class="playlink">Open FeroWrangler ↗</a></nav>
+<div class="eyebrow">FEROWRANGLER · GUIDE</div>
+<h1>How to use FeroWrangler</h1>
+<p class="lead">FeroWrangler turns a messy sprite sheet into clean, lined-up animations you can drop straight into a game. This guide covers every step, from opening a sheet to exporting it for your engine, plus tips for the sheets image generators make.</p>
+<p class="byline">By FeroForge · Updated December 13, 2026 · About a 7 minute read</p>
+
+<div class="toc"><strong>On this page</strong><a href="#what">What it does</a><a href="#start">Quick start</a><a href="#find">Finding frames</a><a href="#hand">Fixing frames by hand</a><a href="#lineup">Lining frames up</a><a href="#clean">Cleaning up</a><a href="#export">Exporting</a><a href="#engines">Using it in your engine</a><a href="#ai">Tips for AI-made sheets</a><a href="#privacy">Your files stay private</a></div>
+
+<h2 id="what">What it does</h2>
+<p>A sprite sheet is one image holding every frame of a character's animations. Getting one to play nicely in a game usually means an evening of cutting frames out by hand, nudging each one so the character doesn't jitter, and padding them all to the same size. Sheets from image generators add more work: name plaques, "WALK – 8 FRAMES" title bars, big portraits, soft see-through edges and frames that slowly change size.</p>
+<p>FeroWrangler does that work for you. It finds every frame, groups the frames into animations row by row, skips anything that isn't a frame, plants each character's feet in the same spot in every frame, makes every frame the same size and cleans the edges. You check the result, fix anything you want by hand, and export.</p>
+<figure class="shot wide"><img src="/assets/ferowrangler/before-after.webp" alt="The same walk cycle cut on a plain grid and after FeroWrangler" width="1000" height="640" loading="lazy"><figcaption>Left: frames cut on a plain grid wobble and keep a red halo. Right: the same frames after FeroWrangler.</figcaption></figure>
+
+<h2 id="start">Quick start</h2>
+<ol>
+<li>Open <a href="/ferowrangler/">FeroWrangler</a>. It works best on a computer.</li>
+<li>Drop a sprite sheet onto the page, paste one with <strong>Ctrl+V</strong>, or click <strong>click to open</strong>. PNG, WebP and JPEG all work. No sheet handy? Click <strong>Try a character sheet</strong>.</li>
+<li>Look over the animation cards below the sheet. Each one plays its animation, and the frames are numbered on the sheet in the same colour.</li>
+<li>Give each animation a name (walk, run, idle) and a speed.</li>
+<li>Click <strong>Sheet PNG</strong> and <strong>GIFs</strong> to download.</li>
+</ol>
+<figure class="shot wide"><img src="/assets/ferowrangler/welcome.webp" alt="FeroWrangler's welcome screen with two example sheets" width="1200" height="750" loading="lazy"><figcaption>The welcome screen. The two example buttons load a sheet straight away.</figcaption></figure>
+
+<h2 id="find">Finding frames</h2>
+<p>FeroWrangler works out the background on its own: transparent pixels, one solid colour, or a painted backdrop with panels. If it guesses wrong, change <strong>Background</strong> in the left panel. The other settings in <strong>Find frames</strong>:</p>
+<table class="stats"><thead><tr><th>Setting</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Edge cut-off</td><td>How see-through a pixel can be and still count. Raise it to drop faint halos; lower it if thin details go missing.</td></tr>
+<tr><td>Colour tolerance</td><td>How different from the background a pixel must be, for solid and painted backgrounds.</td></tr>
+<tr><td>Attach loose bits within</td><td>Small separate pieces (a hat, a sword tip, a spark) join the nearest frame within this distance.</td></tr>
+<tr><td>Ignore specks smaller than</td><td>Tiny dots below this size are treated as dust.</td></tr>
+<tr><td>Skip labels, boxes and big portraits</td><td>Leaves out name plaques, title bars and oversized character art.</td></tr>
+<tr><td>Layout</td><td><em>Automatic</em> reads rows and splits them at gaps, labels and panel borders. <em>One animation per row</em> treats each row as one animation. <em>Separate sprites</em> cuts out props and icons one by one. <em>Fixed grid</em> takes columns and rows you type in and makes every cell a frame at exactly the cell size.</td></tr>
+</tbody></table>
+<p>When a sheet has a title bar like "EXPLOSION – 16 FRAMES", FeroWrangler reads the number and cuts that row into exactly that many frames. Long single-row strips are counted automatically too.</p>
+<figure class="shot wide"><img src="/assets/ferowrangler/panel-sheet.webp" alt="A painted sheet with eleven labelled panels of spaceship animations, every frame boxed" width="1200" height="750" loading="lazy"><figcaption>A painted panel sheet: 88 frames in 11 animations found automatically, each shown with its title bar.</figcaption></figure>
+
+<h2 id="hand">Fixing frames by hand</h2>
+<p>Automatic detection gets most sheets right, and you can fix the rest directly on the sheet. Every change can be undone.</p>
+<table class="stats"><thead><tr><th>To do this</th><th>Do this</th></tr></thead><tbody>
+<tr><td>Add a frame</td><td>Drag a box on empty space. It joins the animation on that row.</td></tr>
+<tr><td>Select frames</td><td>Click a box. Shift-click to pick several.</td></tr>
+<tr><td>Move or resize</td><td>Drag a selected box, or drag one of its corners.</td></tr>
+<tr><td>Delete a box</td><td>Press <kbd>Delete</kbd> or click <strong>Delete box</strong>.</td></tr>
+<tr><td>Leave a frame out</td><td>Press <kbd>L</kbd>, or double-click it in the animation's strip.</td></tr>
+<tr><td>Split a box</td><td>Type a number next to <strong>Split into</strong> and press <kbd>S</kbd>.</td></tr>
+<tr><td>Merge boxes</td><td>Select two or more in the same animation and press <kbd>M</kbd>.</td></tr>
+<tr><td>Move frames to another animation</td><td>Use <strong>Move to…</strong> above the sheet.</td></tr>
+<tr><td>Wrong number of frames in a row</td><td>Type the right number in <strong>re-cut into</strong> on the animation's card.</td></tr>
+<tr><td>Undo or redo</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>. This includes setting changes.</td></tr>
+</tbody></table>
+
+<h2 id="lineup">Lining frames up</h2>
+<p>A character jitters when each frame sits a few pixels differently in its cell. The <strong>Anchor</strong> setting decides which point stays fixed:</p>
+<ul>
+<li><strong>Smart</strong> (the default) keeps the feet on the ground and the head and body steady. Best for characters.</li>
+<li><strong>Feet</strong> keeps the bottom centre fixed.</li>
+<li><strong>Centre</strong> and <strong>Centre of mass</strong> suit things that float or spin.</li>
+<li><strong>Keep original positions</strong> leaves frames where they were drawn, which is right for effects that move on purpose.</li>
+</ul>
+<p>Each animation card shows a <em>wobble</em> number: how far the top of the sprite drifts from frame to frame. Lower is steadier. Tick <strong>onion</strong> on a card to see the previous frame faintly behind the current one.</p>
+<figure class="shot wide"><img src="/assets/ferowrangler/character-sheet.webp" alt="A character sheet with a portrait and plaques; eight animations found and lined up" width="1200" height="750" loading="lazy"><figcaption>A character sheet with a portrait and name plaques: 41 frames in 8 animations, each labelled with its plaque.</figcaption></figure>
+
+<h2 id="clean">Cleaning up</h2>
+<ul>
+<li><strong>Crisp edges</strong> turns soft, see-through fringes into a clean outline that matches the sprite.</li>
+<li><strong>Remove stray pixels</strong> deletes lone dots left over from the cut-out.</li>
+<li><strong>Fix size drift</strong> scales back frames that grew or shrank slightly, which image generators often do. Real pose changes, like crouching, are left alone.</li>
+<li><strong>Limit colours</strong> puts every frame on one shared palette of 4 to 128 colours.</li>
+<li><strong>True pixel size</strong> shrinks "pixel art" drawn with big blurry blocks down to its real pixels, so it's crisp and small.</li>
+<li><strong>⇋ Mirror</strong> on an animation's card adds a flipped copy, so walk right becomes walk left.</li>
+</ul>
+<figure class="shot wide"><img src="/assets/ferowrangler/explosion-strip.webp" alt="An explosion strip cut into sixteen evenly spaced frames" width="1200" height="750" loading="lazy"><figcaption>An explosion strip: 16 frames counted automatically and kept where they were drawn.</figcaption></figure>
+
+<h2 id="export">Exporting</h2>
+<p>The free version on FeroForge exports:</p>
+<ul>
+<li><strong>Sheet PNG</strong>: a clean sprite sheet, one row per animation, every frame the same size.</li>
+<li><strong>GIFs</strong>: a looping preview GIF of each animation.</li>
+</ul>
+<p>The free version exports the first two animations of a sheet. The <a href="https://ferofish.itch.io/" target="_blank" rel="noopener noreferrer">full version on itch.io</a> exports every animation and adds Godot SpriteFrames and a ready-made Godot scene, engine-ready JSON with frame times and pivot points, each frame as its own PNG, and an all-in-one zip.</p>
+<p>Everything you export is yours to use in any project, free or commercial.</p>
+
+<h2 id="engines">Using it in your engine</h2>
+<p>Every frame on the exported sheet is the same size, so any engine can slice it with a simple grid. The frame size is shown in the bar above the sheet and on each animation card.</p>
+<ul>
+<li><strong>Godot 4</strong>: add an AnimatedSprite2D, create a new SpriteFrames, click <em>Add frames from sprite sheet</em>, and enter the columns and rows. Set the texture filter to Nearest for pixel art.</li>
+<li><strong>Unity</strong>: set the sprite's mode to Multiple, open the Sprite Editor, and slice by cell size.</li>
+<li><strong>GameMaker</strong>: import the sheet as a sprite strip, or use Import Strip Image with the frame size.</li>
+<li><strong>Phaser</strong>: load it with <code>this.load.spritesheet(key, url, { frameWidth, frameHeight })</code>.</li>
+</ul>
+
+<h2 id="ai">Tips for AI-made sheets</h2>
+<ul>
+<li>Ask the image generator for a plain or transparent background and gaps between frames. FeroWrangler handles painted panels, but clean sheets come out cleanest.</li>
+<li>If the generator writes "8 FRAMES" in a title bar, keep it: FeroWrangler uses the number.</li>
+<li>Generated sheets often draw fewer frames than the label says. Check each card, and use <strong>re-cut into</strong> or the hand tools if a row is off.</li>
+<li>Turn on <strong>Fix size drift</strong> if a character slowly grows or shrinks across an animation.</li>
+<li>Many sites, including itch.io, ask you to say when game art was made with AI. Check the rules where you publish.</li>
+</ul>
+
+<h2 id="privacy">Your files stay private</h2>
+<p>FeroWrangler runs entirely in your browser. Your sheets are never uploaded, there are no accounts, and the page is locked so it can't send data to any website. See our <a href="/privacy/">privacy policy</a>.</p>
+<div class="cta"><a class="btn" href="/ferowrangler/">Open FeroWrangler</a><a href="/#wrangler">Back to FeroWrangler on the home page →</a></div>
+</main><footer><img src="/assets/emblem.webp" alt=""><span>© 2026 FeroForge · v0.68.0</span><span class="footlinks"><a href="/about/">About</a><a href="/guides/check-six/">Check Six guide</a><a href="/guides/feropalette/">FeroPalette guide</a><a href="/guides/ferowrangler/">FeroWrangler guide</a><a href="/news/">News</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer">𝕏 @FeroForge</a></span></footer></body></html>

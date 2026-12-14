@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Introducing FeroWrangler: clean up messy sprite sheets for free | FeroForge</title><meta name="description" content="FeroWrangler is FeroForge's free sprite sheet tool: it finds every frame, skips labels, lines animations up and cleans edges, all in your browser."><link rel="canonical" href="https://feroforge.com/news/ferowrangler-launch/">
+<meta property="og:title" content="Introducing FeroWrangler: clean up messy sprite sheets for free | FeroForge"><meta property="og:description" content="FeroWrangler is FeroForge's free sprite sheet tool: it finds every frame, skips labels, lines animations up and cleans edges, all in your browser."><meta property="og:type" content="article">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#080b09"><link rel="stylesheet" href="/style.css"></head>
+<body class="docpage"><header><a class="brand" href="/"><img src="/assets/emblem.webp" alt=""><strong>Fero<span>Forge</span></strong></a><nav aria-label="Main navigation"><a href="/#home">Home</a><a href="/#colonial">Colonial Companions</a><a href="/#checksix">Check Six</a><a href="/#palette">FeroPalette</a><a href="/#wrangler">FeroWrangler</a><a href="/about/">About</a></nav><a class="social" href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer" aria-label="FeroForge on X">𝕏</a></header>
+<main class="doc"><nav class="guidetabs" aria-label="FeroWrangler"><a href="/guides/ferowrangler/">Guide</a><a href="/news/ferowrangler-launch/" aria-current="page">Launch notes</a><a href="/ferowrangler/" class="playlink">Open FeroWrangler ↗</a></nav>
+<div class="eyebrow">FEROWRANGLER · LAUNCH NOTES</div>
+<h1>Introducing FeroWrangler: messy sprite sheets in, game-ready animations out</h1>
+<p class="byline">By FeroForge · December 13, 2026 · About a 3 minute read</p>
+<p class="lead">We built FeroWrangler because we needed it ourselves. The character sheets for Colonial Companions and the effects for Check Six kept arriving with labels, uneven spacing and soft edges, and cutting them up by hand was eating whole evenings. Now it takes seconds.</p>
+<figure class="shot wide"><img src="/assets/ferowrangler/before-after.webp" alt="Before and after: a jittery walk cycle and the same cycle cleaned up" width="1000" height="640" loading="lazy"><figcaption>The same eight frames: cut on a grid (left) and wrangled (right).</figcaption></figure>
+
+<h2>Built and tested on our own games</h2>
+<p>Every rule in FeroWrangler came from a real sheet. We tested it on seven Colonial Companions character sheets (41 frames in 8 animations each, found automatically, including the plaques and portraits), our prop sheets, the Check Six explosion, spark, smoke and enemy strips, and two painted panel sheets from an image generator with 72 and 88 frames. It now gets all of them right, and it also handles JPEGs on white, 4K sheets and tiny 32-pixel pixel art.</p>
+
+<h2>What it does</h2>
+<ul>
+<li>Finds every frame, even when frames touch or effects break into pieces.</li>
+<li>Skips labels, title bars, panel borders and portraits, and reads "8 FRAMES" from a title.</li>
+<li>Keeps characters' feet planted and bodies steady, with every frame the same size.</li>
+<li>Turns soft edges into a clean outline, removes stray pixels, fixes size drift, mirrors animations and limits colours.</li>
+<li>Lets you fix anything by hand on the sheet, with full undo.</li>
+</ul>
+
+<h2>Free here, full version on itch.io</h2>
+<p>FeroWrangler is free to use on FeroForge, exporting a clean sheet and GIFs. A full version with Godot, JSON and per-frame exports is on <a href="https://ferofish.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a>, and it helps us keep making free tools.</p>
+
+<h2>Private by design</h2>
+<p>Like everything on FeroForge, FeroWrangler runs on your own device. Nothing you open is uploaded.</p>
+
+<h2>Tell us what breaks</h2>
+<p>If a sheet doesn't come out right, <a href="/contact/">send it our way</a>. Odd sheets are how FeroWrangler gets better.</p>
+<div class="cta"><a class="btn" href="/ferowrangler/">Try FeroWrangler</a><a href="/guides/ferowrangler/">Read the guide →</a></div>
+</main><footer><img src="/assets/emblem.webp" alt=""><span>© 2026 FeroForge · v0.68.0</span><span class="footlinks"><a href="/about/">About</a><a href="/guides/check-six/">Check Six guide</a><a href="/guides/feropalette/">FeroPalette guide</a><a href="/guides/ferowrangler/">FeroWrangler guide</a><a href="/news/">News</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer">𝕏 @FeroForge</a></span></footer></body></html>

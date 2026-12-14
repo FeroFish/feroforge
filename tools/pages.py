@@ -7,17 +7,17 @@ Edit the page text below, then run:  python3 tools/pages.py
 from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parent.parent / "public"
-VERSION = "v0.58.0"
+VERSION = "v0.68.0"
 
 HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="https://feroforge.com{path}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="article">{og_image}
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="theme-color" content="#080b09"><link rel="stylesheet" href="/style.css"></head>
-<body class="docpage"><header><a class="brand" href="/"><img src="/assets/emblem.webp" alt=""><strong>Fero<span>Forge</span></strong></a><nav aria-label="Main navigation"><a href="/#home">Home</a><a href="/#colonial">Colonial Companions</a><a href="/#checksix"{cs}>Check Six</a><a href="/#palette">FeroPalette</a><a href="/about/">About</a></nav><a class="social" href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer" aria-label="FeroForge on X">𝕏</a></header>
+<body class="docpage"><header><a class="brand" href="/"><img src="/assets/emblem.webp" alt=""><strong>Fero<span>Forge</span></strong></a><nav aria-label="Main navigation"><a href="/#home">Home</a><a href="/#colonial">Colonial Companions</a><a href="/#checksix"{cs}>Check Six</a><a href="/#palette">FeroPalette</a><a href="/#wrangler">FeroWrangler</a><a href="/about/">About</a></nav><a class="social" href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer" aria-label="FeroForge on X">𝕏</a></header>
 <main class="doc">"""
 
-FOOT = """</main><footer><img src="/assets/emblem.webp" alt=""><span>© 2026 FeroForge · {version}</span><span class="footlinks"><a href="/about/">About</a><a href="/guides/check-six/">Check Six guide</a><a href="/guides/feropalette/">FeroPalette guide</a><a href="/news/">News</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer">𝕏 @FeroForge</a></span></footer></body></html>
+FOOT = """</main><footer><img src="/assets/emblem.webp" alt=""><span>© 2026 FeroForge · {version}</span><span class="footlinks"><a href="/about/">About</a><a href="/guides/check-six/">Check Six guide</a><a href="/guides/feropalette/">FeroPalette guide</a><a href="/guides/ferowrangler/">FeroWrangler guide</a><a href="/news/">News</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer">𝕏 @FeroForge</a></span></footer></body></html>
 """
 
 CS_TABS = """<nav class="guidetabs" aria-label="Check Six guides"><a href="/guides/check-six/"{a}>How to play</a><a href="/guides/check-six/ships/"{b}>Ships &amp; upgrades</a><a href="/check-six/" class="playlink">Play Check Six ↗</a></nav>"""
@@ -245,17 +245,17 @@ privacy = """
 <div class="eyebrow">LEGAL</div>
 <h1>Privacy policy</h1>
 <p class="lead">Short version: FeroForge doesn't collect your personal information, doesn't set tracking cookies, and doesn't track you. Your game progress stays on your own device.</p>
-<p class="byline">Last updated December 10, 2026</p>
+<p class="byline">Last updated December 13, 2026</p>
 
 <h2>Who we are</h2>
-<p>FeroForge is an independent game studio. This policy covers feroforge.com, including the games and tools hosted on it: Check Six, FeroPalette and the Colonial Companions page. If you have a question about it, see <a href="/contact/">Contact</a>.</p>
+<p>FeroForge is an independent game studio. This policy covers feroforge.com, including the games and tools hosted on it: Check Six, FeroPalette, FeroWrangler and the Colonial Companions page. If you have a question about it, see <a href="/contact/">Contact</a>.</p>
 
 <h2>What we collect</h2>
 <p><strong>Nothing about you.</strong> FeroForge has no accounts, sign-ups, comment forms or newsletters, and runs no analytics or tracking scripts. We don't sell or share data, because we don't have any to share.</p>
 <p>If you email us, we see your email address and whatever you write, and we use it only to reply to you. We don't add you to any mailing list or share your message.</p>
 
 <h2>What stays on your device</h2>
-<p>Our games save your progress in your browser's own storage on your device, for example your Check Six iron, upgrades, ships, best scores and settings. This data never leaves your device and we can't see it. You can delete it at any time by clearing this site's data in your browser settings. Doing so resets your progress.</p>
+<p>Our games save your progress in your browser's own storage on your device, for example your Check Six iron, upgrades, ships, best scores and settings. This data never leaves your device and we can't see it. You can delete it at any time by clearing this site's data in your browser settings. Doing so resets your progress. Images you open in FeroPalette or FeroWrangler are processed on your device and are never uploaded.</p>
 
 <h2>Cookies</h2>
 <p>FeroForge doesn't set any cookies of its own, and none for tracking or advertising.</p>

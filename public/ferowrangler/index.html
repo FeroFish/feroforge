@@ -107,7 +107,7 @@ button:hover{border-color:var(--hot)}button.main{background:var(--hot);border-co
   <div id="welcome" class="welcome">
     <h2 class="wt">Drop a sprite sheet anywhere to start</h2>
     <p>FeroWrangler finds every frame, groups them into animations, skips labels and title bars, lines everything up and cleans the edges. Then it exports for your engine.</p>
-    <div class="steps"><div><b>1</b>Drop, paste (Ctrl+V) or open a sheet</div><div><b>2</b>Check the previews, fix anything by hand</div><div><b>3</b>Export: PNG, Godot, JSON, GIF, frames</div></div>
+    <div class="steps"><div><b>1</b>Drop, paste (Ctrl+V) or open a sheet</div><div><b>2</b>Check the previews, fix anything by hand</div><div id="step3"><b>3</b>Export: PNG, Godot, JSON, GIF, frames</div></div>
     <div class="exb"><button class="main" id="ex1">Try a character sheet</button><button id="ex2">Try an explosion strip</button></div>
     <details><summary>Keyboard and mouse</summary><ul>
       <li>Drag on empty space: draw a new frame box</li><li>Click a box: select · Shift-click: select several</li><li>Drag a box: move it · drag a corner: resize</li>
@@ -828,6 +828,7 @@ $('pad').addEventListener('input', () => { $('padV').textContent = $('pad').valu
 for (const id of ['bgMode', 'layout', 'skipLabels', 'gCols', 'gRows', 'pxMode']) $(id).addEventListener('change', () => { $('gridBox').hidden = $('layout').value !== 'grid'; analyze(); });
 for (const id of ['anchor', 'sameCell', 'evenH', 'hard', 'strays', 'colors']) $(id).addEventListener('change', () => { if (S.anims.length) build(); });
 if (FREE) {
+  $('step3').innerHTML = '<b>3</b>Export a clean sheet PNG and GIFs';
   $('edition').innerHTML = 'Free edition · <b style="color:var(--warn)">' + buyLink('full version unlocks every export') + '</b>';
   for (const id of ['exAll', 'exGodot', 'exJson', 'exFrames']) { const b = $(id); b.textContent = '🔒 ' + b.textContent; b.title = 'Full version'; }
   $('exAll').classList.remove('main'); $('exSheet').classList.add('main');

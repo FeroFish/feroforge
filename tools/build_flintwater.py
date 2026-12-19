@@ -14,14 +14,14 @@ from fontTools.ttLib import TTFont
 
 SRC = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parent.parent / "public" / "flintwater"
-ORDER = "logic render world ground angling beasts ecology archery dog camp life kit bees village ui".split()
+ORDER = "logic render world ground angling beasts ecology archery dog camp life kit bees village fight grow cave hints ui".split()
 (OUT / "art").mkdir(parents=True, exist_ok=True)
 (OUT / "fonts").mkdir(exist_ok=True)
 
-for name in ("atlas", "terrain_tiles", "rock"):  # pixel-exact
-    Image.open(SRC / f"{name}.png").convert("RGBA" if name == "atlas" else "RGB").save(OUT / "art" / f"{name}.webp", lossless=True, quality=100, method=6, exact=True)
-title = Image.open(SRC / "title.png").convert("RGB")
-title.save(OUT / "art" / "title.webp", quality=90, method=6)
+for name in ("atlas", "terrain_tiles", "cave_tiles", "rock", "title_logo"):  # pixel-exact
+    Image.open(SRC / f"{name}.png").convert("RGBA" if name in ("atlas", "title_logo") else "RGB").save(OUT / "art" / f"{name}.webp", lossless=True, quality=100, method=6, exact=True)
+for name in ("title", "title_tall"):
+    (OUT / "art" / f"{name}.webp").write_bytes((SRC / f"{name}.webp").read_bytes())
 for src, dst in (("PixelifySans-Medium.ttf", "pixelify.woff"), ("flintfont.ttf", "flint.woff")):
     f = TTFont(SRC / src)
     f.flavor = "woff"
@@ -29,9 +29,9 @@ for src, dst in (("PixelifySans-Medium.ttf", "pixelify.woff"), ("flintfont.ttf",
 tag = hashlib.sha256(b"".join(p.read_bytes() for p in sorted((OUT / "art").glob("*.webp")))).hexdigest()[:8]
 
 atlas = json.loads((SRC / "atlas.json").read_text())
-atlas["terrain"], atlas["img"] = f"art/terrain_tiles.webp?v={tag}", f"art/atlas.webp?v={tag}"
+atlas["terrain"], atlas["cave"], atlas["img"] = (f"art/{n}.webp?v={tag}" for n in ("terrain_tiles", "cave_tiles", "atlas"))
 js = "\n".join((SRC / f"{n}.js").read_text() for n in ORDER)
-html = (SRC / "index.html").read_text()
+html = (SRC / "index.html").read_text().replace("%LOGO%", f"art/title_logo.webp?v={tag}")
 css = (SRC / "style.css").read_text().replace("/*KIT*/", (SRC / "kit.css").read_text())  # carved wood kit, small enough to stay inline
 
 # inline handlers -> data-do="n", run by one listener
@@ -47,7 +47,7 @@ js = ("const ATLAS = " + json.dumps(atlas, separators=(",", ":")) + ";\n" + js +
       "\n/* page buttons */\nconst DO = [" + ", ".join(f"() => {c}" for c in calls) + "];\n"
       "document.addEventListener('click', (e) => {\n  const b = e.target.closest?.('[data-do]');\n  if (b && !b.disabled) DO[b.dataset.do]();\n});\n")
 css = (css.replace("data:font/ttf;base64,%FONT%", "fonts/pixelify.woff").replace("data:font/ttf;base64,%BODY%", "fonts/flint.woff")
-       .replace("%TITLE%", f"art/title.webp?v={tag}").replace("%ROCK%", f"art/rock.webp?v={tag}"))
+       .replace("%TITLE%", f"art/title.webp?v={tag}").replace("%TITLETALL%", f"art/title_tall.webp?v={tag}").replace("%ROCK%", f"art/rock.webp?v={tag}"))
 assert "%" + "FONT" not in css and "onclick=" not in html + js
 
 v = hashlib.sha256((js + css).encode()).hexdigest()[:8]

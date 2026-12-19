@@ -41,3 +41,6 @@ v0.70.0 Flintwater: the stone age survival game has its own tab (#flintwater: pl
 
 
 v0.71.0 Flintwater village update: villagers, bees and smoke, paths worn by walking, tall grass, four-step tools, crafting sorted by use, cooking at kitchens, chunkier pixels and a carved-wood interface. tools/build_flintwater.py now also packs ground.js, kit.js, bees.js, village.js and kit.css (the nine-slice wood pieces, inline as data images) and the game's own pixel font. News post /news/flintwater-village/, guide sections (tools, cooking, paths, bees, village), development log entry, all Flintwater screenshots retaken, sitemap.
+
+
+v0.72.0 Flintwater caves update: eight caves with guardians, real-time combat, levels, perks, relics, villager favours, night events, hints, buildings that turn four ways, hunter or huntress at the start of a new game, and a new start screen (wide and tall pictures plus a drawn logo). tools/build_flintwater.py now also packs fight.js, grow.js, cave.js, hints.js, cave_tiles, title_tall and title_logo. News post /news/flintwater-caves/, guide sections (fighting, caves, levels), development log entry, new and retaken screenshots, sitemap.

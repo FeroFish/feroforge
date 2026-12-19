@@ -10,7 +10,7 @@ def fig(name, alt, caption):
             f'<figcaption>{caption}</figcaption></figure>')
 
 
-TABS = """<nav class="guidetabs" aria-label="Flintwater"><a href="/guides/flintwater/"{a}>How to play</a><a href="/news/flintwater-village/"{b}>Development notes</a><a href="/#flintwater">Development log</a><a href="/flintwater/" class="playlink">Play Flintwater ↗</a></nav>"""
+TABS = """<nav class="guidetabs" aria-label="Flintwater"><a href="/guides/flintwater/"{a}>How to play</a><a href="/news/flintwater-caves/"{b}>Development notes</a><a href="/#flintwater">Development log</a><a href="/flintwater/" class="playlink">Play Flintwater ↗</a></nav>"""
 
 guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <div class="eyebrow">FLINTWATER · GUIDE</div>
@@ -18,32 +18,37 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <p class="lead">Flintwater is a pixel art stone age survival game. You wake in a cave beside an old pond with nothing but your hands. Gather, fish, hunt and build your way to a real home, then set out across a valley where every animal is busy living its own life.</p>
 <p class="byline">By FeroForge · December 19, 2026 · About a 10 minute read</p>
 
-<div class="toc"><strong>On this page</strong><a href="#start">Your first day</a><a href="#controls">Controls</a><a href="#alive">Staying alive</a><a href="#tools">Tools and crafting</a><a href="#cooking">Cooking</a><a href="#paths">Paths and tall grass</a><a href="#bees">Bees and honey</a><a href="#village">Your village</a><a href="#fishing">Fishing</a><a href="#boats">Docks and boats</a><a href="#valley">The five lands</a><a href="#wildlife">Wildlife</a><a href="#archery">Archery</a><a href="#wolf">From wolf to dog</a><a href="#stews">Stews</a><a href="#legends">Legends</a><a href="#journey">Goals and stats</a><a href="#saves">Saving</a></div>
+<div class="toc"><strong>On this page</strong><a href="#start">Your first day</a><a href="#controls">Controls</a><a href="#alive">Staying alive</a><a href="#fighting">Fighting</a><a href="#caves">Caves</a><a href="#growing">Levels, perks and relics</a><a href="#tools">Tools and crafting</a><a href="#cooking">Cooking</a><a href="#paths">Paths and tall grass</a><a href="#bees">Bees and honey</a><a href="#village">Your village</a><a href="#fishing">Fishing</a><a href="#boats">Docks and boats</a><a href="#valley">The five lands</a><a href="#wildlife">Wildlife</a><a href="#archery">Archery</a><a href="#wolf">From wolf to dog</a><a href="#stews">Stews</a><a href="#legends">Legends</a><a href="#journey">Goals and stats</a><a href="#saves">Saving</a></div>
 
 <h2 id="start">Your first day</h2>
 <ol>
+<li>Choose who you are, the hunter or the huntress. They play exactly the same, and you can change later in the menu.</li>
 <li>Gather 3 sticks, 3 rocks and 2 grass around the cave, then open <strong>Craft</strong> and build a fire ring.</li>
 <li>Dig a dark soil mound for worms. They make good bait.</li>
 <li>Walk to the pond and click the water to cast. Cook your catch by clicking the fire.</li>
 <li>Drink at the water's edge (<kbd>Q</kbd>), and sleep in the cave until morning. It's dry, warm and safe.</li>
 </ol>
-<p>The goal box in the corner always shows a good next step. Click it to see the whole list.</p>
+<p>The goal box in the corner always shows a good next step. Click it to see the whole list. Small hint cards explain new things as they come up; turn them off on the card, or on and off under <strong>Hints</strong> in the menu.</p>
 
 <h2 id="controls">Controls</h2>
 <p>Flintwater plays best on a computer with a mouse and keyboard, and it also works on phones and tablets: tap to walk, gather, build and fish.</p>
 <table class="stats"><thead><tr><th>Action</th><th>Control</th></tr></thead><tbody>
-<tr><td>Walk, or row a boat</td><td>W A S D, arrow keys, or click</td></tr>
+<tr><td>Walk, or row a boat</td><td>WASD, arrow keys, or click</td></tr>
 <tr><td>Run</td><td>Hold Shift</td></tr>
 <tr><td>Sneak</td><td>Hold Z</td></tr>
-<tr><td>Use, gather, fish</td><td>Click it, or press E</td></tr>
+<tr><td>Use, gather, fish</td><td>Click it, or press E. Hold E to carry on with the next thing.</td></tr>
+<tr><td>Strike</td><td>Click, or press E with an enemy in reach</td></tr>
+<tr><td>Roll away</td><td>Space</td></tr>
+<tr><td>Change weapon</td><td>Tab, or 1 to 5</td></tr>
 <tr><td>Drink or refill</td><td>Q</td></tr>
-<tr><td>Craft, pack, map, journey, village</td><td>C, B, M, J and L</td></tr>
+<tr><td>Craft, pack, map, journey, village, skills</td><td>C, B, M, J, L and K</td></tr>
 <tr><td>Ready or lower the bow</td><td>G, then hold to draw and let go to shoot</td></tr>
 <tr><td>Change bait or arrows</td><td>F</td></tr>
 <tr><td>Board or leave a boat</td><td>X</td></tr>
 <tr><td>Hand torch</td><td>T</td></tr>
 <tr><td>Dog command, dog whistle</td><td>V and N</td></tr>
-<tr><td>Move or pick up a building</td><td>Right-click it, or click it and choose Move</td></tr>
+<tr><td>Turn what you are placing</td><td>R, or the mouse wheel</td></tr>
+<tr><td>Move, turn or pick up a building</td><td>Right-click it, or click it and choose Move</td></tr>
 </tbody></table>
 
 <h2 id="alive">Staying alive</h2>
@@ -53,12 +58,34 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <li><strong>Shelter:</strong> click your cave or hut to go inside or sleep. Predators can't reach you there.</li>
 <li><strong>If you collapse,</strong> you can wake at camp with your buildings and half your loose materials. On Harsh there is no second chance. Choose Gentle, Normal or Harsh in the menu.</li>
 </ul>
-{fig("night", "The caveman warming himself by the fire at night in front of a thatched hut", "Night in camp. The dotted ring shows how far the fire keeps you warm.")}
+{fig("night", "Warming up by the fire at night in front of a thatched hut", "Night in camp. The dotted ring shows how far the fire keeps you warm.")}
+
+<h2 id="fighting">Fighting</h2>
+<p>Click or press E to strike. Every third blow in a row hits hardest. The thin blue bar at your feet is your breath: striking and rolling use it up, and standing back brings it back.</p>
+<p>An animal shows a <strong>!</strong> just before it attacks. Press Space to roll through it, then hit back while it recovers. A spear reaches far, a club hits hard and knocks things back, and anything asleep takes far more harm from the first blow.</p>
+
+<h2 id="caves">Caves</h2>
+<p>Eight caves are hidden across the valley. Walk close to one to discover it, and it stays on your map. The diamonds on its page show how dangerous it is. Bring a torch, food, a bandage and a good weapon.</p>
+<ul>
+<li><strong>Loot:</strong> open chests, break urns, jars and baskets, and mine the ore veins. Most of the caves have more than one level, and the deeper ones pay better.</li>
+<li><strong>Light:</strong> caves are dark. Carry a torch (<kbd>T</kbd>) and light the standing torches as you pass.</li>
+<li><strong>Danger:</strong> bats, spiders, snakes, wolves, bears and sabertooths live down there. Falling dust means rock is about to follow.</li>
+<li><strong>Guardians:</strong> something large sleeps at the bottom of each cave, next to an altar with a relic.</li>
+</ul>
+<p>A cleared cave fills up again after five days.</p>
+{fig("cave", "Fighting a cave bear by torchlight in an ice cave full of crystals", "Deep in a frozen cave. Watch for the exclamation mark, then roll.")}
+
+<h2 id="growing">Levels, perks and relics</h2>
+<p>Nearly everything you do earns experience. Each level gives you a point, and <kbd>K</kbd> opens the page where you spend it. There are four paths, Hunter, Gatherer, Maker and Wanderer, with five perks each.</p>
+<p>Twelve relics can be found in the caves. You wear one at first, two from level 5 and three from level 12.</p>
+{fig("skills", "The skills page with four paths of perks", "Four paths, twenty perks. Spend points however you like.")}
 
 <h2 id="tools">Tools and crafting</h2>
 <p>The axe, pick, sickle, spade and knife each grow through four steps: rough, flint, bone and obsidian. Every step works faster and brings back more. You can make the rough ones by hand. The others need a knapping bench.</p>
 <p>The crafting book is sorted by what a thing is for, from Tools and Camp to Farm &amp; bees. Type in the search box to find anything, or switch on <strong>Ready</strong> to see only what you can make right now. A small knot on an item means you have to stand near the place it's made.</p>
 {fig("crafting", "The crafting book open on the Tools page, showing the pick and what it costs", "Pick an item on the left to see what it does, what it costs and where it's made.")}
+
+<p>Anything you place can face four ways: press <kbd>R</kbd> or turn the wheel first, or click a finished building and choose <strong>Turn</strong>. Fences join around corners, and docks run up and down as well as across.</p>
 
 <h2 id="cooking">Cooking</h2>
 <table class="stats"><thead><tr><th>Where</th><th>What it makes</th></tr></thead><tbody>
@@ -85,7 +112,7 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 {fig("bees", "Bees flying between wildflowers around a wild hive in a meadow", "A wild hive in the meadow. Leave them be and they'll leave you be.")}
 
 <h2 id="village">Your village</h2>
-<p>Shelters, a lit fire and a good village score bring travellers to your camp. Share a cooked meal and they stay. There are four people to find, and the village page (<kbd>L</kbd>) shows what the next one is looking for.</p>
+<p>Shelters, a lit fire and a good village score bring travellers to your camp. Share a cooked meal and they stay. There are four people to find, and the village page (<kbd>L</kbd>) shows what the next one is looking for. A villager with a <strong>?</strong> over their head wants something, and pays for it.</p>
 <ul>
 <li><strong>Jobs:</strong> click a villager to choose theirs, such as chopping wood, breaking stone, foraging, gardening or keeping the fires lit.</li>
 <li><strong>Stores:</strong> build a storage basket so they have somewhere to bring things. You can take from it whenever you like.</li>
@@ -127,7 +154,7 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <h2 id="archery">Archery</h2>
 <p>Craft a bow under <strong>Hunting</strong>. Press G to ready it, hold to draw, and let go as the drifting aim crosses your mark. An animal that hasn't noticed you takes far more harm, so patience beats speed. Arrows stick where they land and can be picked up again.</p>
 <p>A fletching stump makes flint, bone and fire arrows, plus better bows. Put up a target to practise: shoot rounds of five, and the further back you stand, the more each ring is worth.</p>
-{fig("archery", "The caveman drawing his bow at a straw target with a Bullseye message", "Target practice. Straw, hide and swinging mammoth targets can all be crafted.")}
+{fig("archery", "Drawing his bow at a straw target with a Bullseye message", "Target practice. Straw, hide and swinging mammoth targets can all be crafted.")}
 
 <h2 id="wolf">From wolf to dog</h2>
 <p>You can win the trust of a wolf, but not quickly. Expect it to take most of a week in the game.</p>
@@ -149,15 +176,15 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <p>Six legendary fish and seven legendary animals live in the valley. Each one shows itself only at its own time, place and weather, and the Legends page gives you a clue for each. Legendary fish also need the right bait or lure and better tackle. Every legendary animal you bring down leaves you with a permanent gift.</p>
 
 <h2 id="journey">Goals and stats</h2>
-<p>Press <kbd>J</kbd> for your journey: a path of goals, three new challenges every day, 73 achievements painted on the cave wall, field notes, and a page of lifetime stats. Achievements and stats carry on even when you start a new life.</p>
+<p>Press <kbd>J</kbd> for your journey: a path of goals, three new challenges every day, 85 achievements painted on the cave wall, field notes, and a page of lifetime stats. Achievements and stats carry on even when you start a new life.</p>
 
 <h2 id="saves">Saving</h2>
 <p>Flintwater saves by itself in your browser, on your own device. There's no account, and nothing is sent anywhere. Clearing this site's data in your browser clears your save too. For missing materials, open <strong>Craft</strong> and choose <strong>Materials</strong>: it lists where to find or make everything in the game.</p>
 
-<div class="cta"><a class="btn" href="/flintwater/">Play Flintwater</a><a href="/news/flintwater-village/">Read the development notes →</a></div>
+<div class="cta"><a class="btn" href="/flintwater/">Play Flintwater</a><a href="/news/flintwater-caves/">Read the development notes →</a></div>
 """
 page("/guides/flintwater/", "How to play Flintwater: complete guide | FeroForge",
-     "Learn Flintwater: controls, tools, cooking, paths, bees, building a village, fishing and bait, docks and boats, the five lands, wildlife, archery, taming a wolf, stews, legends and stats.", guide, section="flintwater", og="flintwater/camp")
+     "Learn Flintwater: controls, fighting, caves, perks, tools, cooking, paths, bees, building a village, fishing and bait, docks and boats, the five lands, wildlife, archery, taming a wolf, stews, legends and stats.", guide, section="flintwater", og="flintwater/camp")
 
 post = TABS.format(a="", b=' aria-current="page"') + f"""
 <div class="eyebrow">FLINTWATER · DEVELOPMENT NOTES</div>
@@ -232,3 +259,45 @@ village = TABS.format(a="", b=' aria-current="page"') + f"""
 """
 page("/news/flintwater-village/", "Flintwater: from a cave to a village | FeroForge",
      "The new Flintwater update: villagers who move in, bees and honey, paths worn by walking, upgradeable tools, real kitchens and a new carved-wood look.", village, section="flintwater", og="flintwater/village")
+
+
+caves = TABS.format(a="", b=' aria-current="page"') + f"""
+<div class="eyebrow">FLINTWATER · DEVELOPMENT NOTES</div>
+<h1>Flintwater: into the caves</h1>
+<p class="byline">By FeroForge · December 19, 2026 · About a 4 minute read</p>
+<p class="lead">There's something under the valley now. This update adds eight caves to find and fight through, real-time combat, levels and perks, and a second character to play as. You can also finally turn your furniture around.</p>
+{fig("title", "The Flintwater start screen: fishing from a dock, a village around a fire, and a cave bear rearing out of a dark cave", "The new start screen. It's more or less the whole game in one picture.")}
+
+<h2>Hunter or huntress</h2>
+<p>A new game now begins with a question: who are you? The huntress has her own drawing for every pose in the game, from casting a line to drawing a bow, with and without furs. Both play exactly the same, and you can switch in the menu whenever you like, including in a camp you already have.</p>
+{fig("choose", "Choosing between the hunter and the huntress", "Pick whoever you like. You can change your mind later.")}
+
+<h2>Eight caves to find</h2>
+<p>Nobody tells you where they are. You notice a dark mouth between the trees, walk up to it, and it goes on your map. Inside it's black beyond your torch, so you light the old standing torches as you go, break open urns, mine veins of amber and obsidian, and try not to wake anything.</p>
+<p>The smallest cave is a single level. The Black Maw is three, and we would not go there on day one. At the bottom of every cave a guardian sleeps beside an altar, and on the altar is a relic you can wear.</p>
+{fig("cave", "Fighting by torchlight in an ice cave full of crystals", "Most of what lives down here does not want company.")}
+
+<h2>Fights you can win by watching</h2>
+<p>Hunting used to be a click and a result. Now you swing, animals swing back, and timing decides it. Everything shows you what it is about to do. Roll through a charge and the bear hits the wall instead of you, which is the best moment in the game to be holding a club.</p>
+
+<h2>Getting stronger</h2>
+<p>Nearly everything earns experience, whether it's felling trees, baking bread or clearing a cave. Each level gives a point to spend on one of four paths. A fisher and a fighter can end up with very different people.</p>
+{fig("skills", "The skills page with four paths of perks", "Twenty perks across four paths.")}
+
+<h2>Turn anything</h2>
+<p>Huts, benches, beds, fences, docks: anything you build can face four ways, and the larger pieces have new drawings from the side and from behind. Fences go around corners, and docks can run downriver.</p>
+{fig("village", "A stone age village with huts, an oven, a well, gardens and worn paths", "A camp laid out the way its owner wanted it.")}
+
+<h2>Smaller things</h2>
+<ul>
+<li>Hint cards help at the right moment, and one click turns them off.</li>
+<li>Villagers ask for favours and pay for them.</li>
+<li>Some nights a hungry pack comes, or a star falls somewhere worth walking to.</li>
+<li>Hold E to keep gathering, and the camera now glides instead of sticking to you.</li>
+<li>The apple bushes have turned into blueberry bushes, which makes more sense to everyone.</li>
+</ul>
+<p>Camps from the last version carry over, and older camps start with some levels already earned. The <a href="/guides/flintwater/">guide</a> covers the new parts. If a guardian feels unfair, or far too easy, <a href="/contact/">tell us</a>. You can also read about <a href="/news/flintwater-village/">the village update</a>.</p>
+<div class="cta"><a class="btn" href="/flintwater/">Play Flintwater</a><a href="/news/">← All news</a></div>
+"""
+page("/news/flintwater-caves/", "Flintwater: into the caves | FeroForge",
+     "The new Flintwater update: eight caves to discover, real-time combat, levels, perks and relics, a huntress to play as, and buildings you can turn.", caves, section="flintwater", og="flintwater/title")

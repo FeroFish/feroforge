@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Flintwater">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2b1b16">
-<link rel="stylesheet" href="game.css?v=a95a8dc6">
+<link rel="stylesheet" href="game.css?v=edfa7057">
 </head>
 <body class="titled">
 <canvas id="field"></canvas>
@@ -22,6 +22,7 @@
 <aside class="hud">
   <div class="left">
     <button id="stats" class="box" data-do="0" aria-label="Survival status"></button>
+    <button id="lvl" aria-label="Level and perks"></button>
     <div id="chips"></div>
     <div id="goal"></div>
   </div>
@@ -33,6 +34,8 @@
 <div id="note" role="status"></div>
 <div id="feed"></div>
 <div id="hint"></div>
+<div id="boss" hidden></div>
+<div id="tipcard" role="status"></div>
 <div id="fight" class="box" hidden>
   <div class="top"><span id="fishpic"></span><span id="species"></span><span id="cue"></span></div>
   <div class="meter"><span>Line in</span><i class="m"><b id="progress"></b></i></div>
@@ -47,6 +50,8 @@
   <button id="nBait" hidden></button>
   <button id="nBoat" hidden></button>
   <button id="nBow" hidden></button>
+  <button id="nRoll" hidden></button>
+  <button id="nArm" hidden></button>
 </nav>
 <dialog id="panel"></dialog>
 <div id="card"></div>
@@ -56,12 +61,22 @@
 <div id="title">
   <div class="art"></div>
   <div class="sign">
-    <h1>Flintwater</h1>
+    <h1 aria-label="Flintwater"><img class="logo" src="art/title_logo.webp?v=5642d2bf" alt=""></h1>
     <p id="where"></p>
-    <button id="go" class="gold big" data-do="6">Begin</button>
+    <div class="starts"><button id="go" class="gold big" data-do="6">New game</button><button id="again" class="big" data-do="7" hidden>New game</button></div>
     <small>WASD to walk · Click to act · Saves automatically</small>
   </div>
 </div>
-<script src="game.js?v=a95a8dc6"></script>
+<div id="choose" hidden>
+  <div class="inner box2k">
+    <h2>Who are you?</h2>
+    <div class="pair">
+      <button class="who" data-k="m"><canvas width="48" height="44"></canvas><b>Hunter</b></button>
+      <button class="who" data-k="f"><canvas width="48" height="44"></canvas><b>Huntress</b></button>
+    </div>
+    <button id="ready" class="gold big">Begin</button>
+  </div>
+</div>
+<script src="game.js?v=edfa7057"></script>
 </body>
 </html>

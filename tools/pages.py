@@ -7,17 +7,17 @@ Edit the page text below, then run:  python3 tools/pages.py
 from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parent.parent / "public"
-VERSION = "v0.69.0"
+VERSION = "v0.70.0"
 
 HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="https://feroforge.com{path}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="article">{og_image}
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="theme-color" content="#080b09"><link rel="stylesheet" href="/style.css"></head>
-<body class="docpage"><header><a class="brand" href="/"><img src="/assets/emblem.webp" alt=""><strong>Fero<span>Forge</span></strong></a><nav aria-label="Main navigation"><a href="/#home">Home</a><a href="/#colonial">Colonial Companions</a><a href="/#checksix"{cs}>Check Six</a><a href="/#palette">FeroPalette</a><a href="/#wrangler">FeroWrangler</a><a href="/about/">About</a></nav><a class="social" href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer" aria-label="FeroForge on X">𝕏</a></header>
+<body class="docpage"><header><a class="brand" href="/"><img src="/assets/emblem.webp" alt=""><strong>Fero<span>Forge</span></strong></a><nav aria-label="Main navigation"><a href="/#home">Home</a><a href="/#colonial">Colonial Companions</a><a href="/#checksix"{cs}>Check Six</a><a href="/#flintwater"{fw}>Flintwater</a><a href="/#palette">FeroPalette</a><a href="/#wrangler">FeroWrangler</a><a href="/about/">About</a></nav><a class="social" href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer" aria-label="FeroForge on X">𝕏</a></header>
 <main class="doc">"""
 
-FOOT = """</main><footer><img src="/assets/emblem.webp" alt=""><span>© 2026 FeroForge · {version}</span><span class="footlinks"><a href="/about/">About</a><a href="/guides/check-six/">Check Six guide</a><a href="/guides/feropalette/">FeroPalette guide</a><a href="/guides/ferowrangler/">FeroWrangler guide</a><a href="/news/">News</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer">𝕏 @FeroForge</a></span></footer></body></html>
+FOOT = """</main><footer><img src="/assets/emblem.webp" alt=""><span>© 2026 FeroForge · {version}</span><span class="footlinks"><a href="/about/">About</a><a href="/guides/check-six/">Check Six guide</a><a href="/guides/flintwater/">Flintwater guide</a><a href="/guides/feropalette/">FeroPalette guide</a><a href="/guides/ferowrangler/">FeroWrangler guide</a><a href="/news/">News</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer">𝕏 @FeroForge</a></span></footer></body></html>
 """
 
 CS_TABS = """<nav class="guidetabs" aria-label="Check Six guides"><a href="/guides/check-six/"{a}>How to play</a><a href="/guides/check-six/ships/"{b}>Ships &amp; upgrades</a><a href="/check-six/" class="playlink">Play Check Six ↗</a></nav>"""
@@ -29,9 +29,10 @@ def shot(name, alt, caption):
 
 
 def page(path, title, desc, body, section=False, og=None):
-    og_image = f'<meta property="og:image" content="https://feroforge.com/assets/check-six/{og}.webp">' if og else ""
+    og_image = f'<meta property="og:image" content="https://feroforge.com/assets/{og if "/" in og else "check-six/" + og}.webp">' if og else ""
     html = HEAD.format(title=title, desc=desc, path=path, og_image=og_image,
-                       cs=' aria-current="page"' if section else "") + body + FOOT.format(version=VERSION)
+                       cs=' aria-current="page"' if section is True else "",
+                       fw=' aria-current="page"' if section == "flintwater" else "") + body + FOOT.format(version=VERSION)
     out = PUBLIC / path.strip("/") / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
@@ -263,14 +264,14 @@ privacy = """
 <p class="byline">Last updated December 13, 2026</p>
 
 <h2>Who we are</h2>
-<p>FeroForge is an independent game studio. This policy covers feroforge.com, including the games and tools hosted on it: Check Six, FeroPalette, FeroWrangler and the Colonial Companions page. If you have a question about it, see <a href="/contact/">Contact</a>.</p>
+<p>FeroForge is an independent game studio. This policy covers feroforge.com, including the games and tools hosted on it: Check Six, Flintwater, FeroPalette, FeroWrangler and the Colonial Companions page. If you have a question about it, see <a href="/contact/">Contact</a>.</p>
 
 <h2>What we collect</h2>
 <p><strong>Nothing about you.</strong> FeroForge has no accounts, sign-ups, comment forms or newsletters, and runs no analytics or tracking scripts. We don't sell or share data, because we don't have any to share.</p>
 <p>If you email us, we see your email address and whatever you write, and we use it only to reply to you. We don't add you to any mailing list or share your message.</p>
 
 <h2>What stays on your device</h2>
-<p>Our games save your progress in your browser's own storage on your device, for example your Check Six iron, upgrades, ships, best scores and settings. This data never leaves your device and we can't see it. You can delete it at any time by clearing this site's data in your browser settings. Doing so resets your progress. Images you open in FeroPalette or FeroWrangler are processed on your device and are never uploaded.</p>
+<p>Our games save your progress in your browser's own storage on your device, for example your Check Six iron, upgrades, ships, best scores and settings, or your Flintwater camp and stats. This data never leaves your device and we can't see it. You can delete it at any time by clearing this site's data in your browser settings. Doing so resets your progress. Images you open in FeroPalette or FeroWrangler are processed on your device and are never uploaded.</p>
 
 <h2>Cookies</h2>
 <p>FeroForge doesn't set any cookies of its own, and none for tracking or advertising.</p>
@@ -326,6 +327,7 @@ about = """
 <div class="cards">
 <a class="tile" href="/#home"><div class="eyebrow">COZY · IN DEVELOPMENT</div><strong>Colonial Companions</strong><small>A cozy colonial-era companion game. Care for George, cook, garden, fish and make a home. Play it free in your browser.</small></a>
 <a class="tile" href="/#checksix"><div class="eyebrow">ARCADE · EARLY PREVIEW</div><strong>Check Six</strong><small>An endless jet dogfight built for phones. Shake the fighters on your tail, beat their missiles and get behind them.</small></a>
+<a class="tile" href="/#flintwater"><div class="eyebrow">SURVIVAL · EARLY PREVIEW</div><strong>Flintwater</strong><small>A pixel art stone age survival game. Fish, build, explore five lands where the animals live their own lives, and slowly win the trust of a wolf.</small></a>
 <a class="tile" href="/guides/feropalette/"><div class="eyebrow">FREE CREATOR TOOL</div><strong>FeroPalette</strong><small>A pixel art color toolkit: build palettes and ramps, study shading, recolor sprites and check accessibility.</small></a>
 </div>
 <p>We're also working on our next game, a colony survival game that mixes base building, resource management and tower defense. You'll hear about it here first.</p>
@@ -350,7 +352,7 @@ about = """
 <p>We love hearing from players and fellow developers. Email <a href="mailto:feroforge@outlook.com">feroforge@outlook.com</a>, follow <a href="https://x.com/FeroForge" target="_blank" rel="noopener noreferrer">@FeroForge on X</a>, or see all the ways to reach us on the <a href="/contact/">Contact page</a>.</p>
 """
 page("/about/", "About FeroForge | Independent game studio",
-     "FeroForge is an independent game studio making browser games like Colonial Companions and Check Six, and free creator tools like FeroPalette.", about)
+     "FeroForge is an independent game studio making browser games like Colonial Companions, Check Six and Flintwater, and free creator tools like FeroPalette.", about)
 
 
 # ---------------------------------------------------------------------------
@@ -442,6 +444,7 @@ news = """
 <h1>News &amp; development notes</h1>
 <p class="lead">What we're working on and what's changed in our games. For Colonial Companions, see the <a href="/#colonial">development journal</a>.</p>
 <div class="cards">
+<a class="tile" href="/news/flintwater-living-valley/"><div class="eyebrow">FLINTWATER · DECEMBER 19, 2026</div><strong>Introducing Flintwater and its living valley</strong><small>Our new pixel art survival game: fishing, boats, archery, five lands, wildlife that lives its own life, and a wolf that can become your dog.</small></a>
 <a class="tile" href="/news/check-six-cockpit-and-music/"><div class="eyebrow">CHECK SIX · DECEMBER 13, 2026</div><strong>A cleaner cockpit and a calmer soundtrack</strong><small>Radio support and the barrel roll move into the cockpit panel, three new flight tracks join the theme, and the music stays steady instead of speeding up.</small></a>
 <a class="tile" href="/news/ferowrangler-launch/"><div class="eyebrow">FEROWRANGLER · DECEMBER 13, 2026</div><strong>Introducing FeroWrangler</strong><small>Our free sprite sheet tool: messy and AI-made sheets in, clean, lined-up, game-ready animations out.</small></a>
 <a class="tile" href="/news/check-six-plane-animation/"><div class="eyebrow">CHECK SIX · DECEMBER 12, 2026</div><strong>Planes that bank and roll in 3D</strong><small>Jets that bank and barrel roll in 3D, live afterburners, smoke trails from damaged planes and sparks on every hit, and fairer missiles after the first boss.</small></a>
@@ -450,7 +453,7 @@ news = """
 </div>
 """
 page("/news/", "News and development notes | FeroForge",
-     "News and development notes from FeroForge: updates to Check Six, Colonial Companions and FeroPalette.", news)
+     "News and development notes from FeroForge: updates to Flintwater, Check Six, Colonial Companions and FeroPalette.", news)
 
 post = """
 <nav class="guidetabs" aria-label="Check Six"><a href="/news/">← All news</a><a href="/guides/check-six/">How to play</a><a href="/check-six/" class="playlink">Play Check Six ↗</a></nav>

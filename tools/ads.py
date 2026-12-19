@@ -7,7 +7,7 @@
 What "on" does:
   * adds Google's AdSense code (Auto ads) to the head of FeroForge's content pages: home, about,
     contact, privacy, guides and news. It is never added to the games and tools
-    (Check Six, FeroPalette, FeroWrangler, Colonial Companions), which keep their locked-down
+    (Check Six, Flintwater, FeroPalette, FeroWrangler, Colonial Companions), which keep their locked-down
     security policies, so ads can't run inside them or see what players open.
   * writes public/ads.txt with your publisher ID.
   * loosens the content pages' security policy (public/_headers) just enough for Google's ad and
@@ -24,7 +24,7 @@ import re, sys
 from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parent.parent / "public"
-NO_ADS = ("feropalette", "ferowrangler", "check-six", "404.html")   # games, tools and error page
+NO_ADS = ("feropalette", "ferowrangler", "check-six", "flintwater", "404.html")   # games, tools and error page
 MARK, END = "<!--ads-->", "<!--/ads-->"
 
 CSP_OFF = "Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self' https://ferofish.github.io; connect-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
@@ -41,7 +41,7 @@ PRIVACY = [  # (wording without ads, wording with ads)
     ("FeroForge has no accounts, sign-ups, comment forms or newsletters, and runs no analytics or tracking scripts. We don't sell or share data, because we don't have any to share.",
      "FeroForge has no accounts, sign-ups, comment forms or newsletters, and runs no analytics scripts of its own. We don't sell data. Our content pages show ads from Google AdSense; see Advertising and cookies below."),
     ("<h2>Cookies</h2>\n<p>FeroForge doesn't set any cookies of its own, and none for tracking or advertising.</p>",
-     "<h2>Advertising and cookies</h2>\n<p>FeroForge doesn't set any cookies of its own. Our home page, guides, news and information pages show ads served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your previous visits to this website and other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to FeroForge and/or other sites on the internet.</p>\n<p>You can opt out of personalised advertising in <a href=\"https://adssettings.google.com\" target=\"_blank\" rel=\"noopener noreferrer\">Google's Ads Settings</a>, or opt out of some third-party vendors' use of cookies for personalised advertising at <a href=\"https://www.aboutads.info\" target=\"_blank\" rel=\"noopener noreferrer\">aboutads.info</a>. Learn <a href=\"https://policies.google.com/technologies/partner-sites\" target=\"_blank\" rel=\"noopener noreferrer\">how Google uses information from sites that use its services</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalised ads are shown, and can change their choice at any time.</p>\n<p>Ads never run inside our games and tools (Check Six, FeroPalette, FeroWrangler and Colonial Companions).</p>"),
+     "<h2>Advertising and cookies</h2>\n<p>FeroForge doesn't set any cookies of its own. Our home page, guides, news and information pages show ads served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your previous visits to this website and other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to FeroForge and/or other sites on the internet.</p>\n<p>You can opt out of personalised advertising in <a href=\"https://adssettings.google.com\" target=\"_blank\" rel=\"noopener noreferrer\">Google's Ads Settings</a>, or opt out of some third-party vendors' use of cookies for personalised advertising at <a href=\"https://www.aboutads.info\" target=\"_blank\" rel=\"noopener noreferrer\">aboutads.info</a>. Learn <a href=\"https://policies.google.com/technologies/partner-sites\" target=\"_blank\" rel=\"noopener noreferrer\">how Google uses information from sites that use its services</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalised ads are shown, and can change their choice at any time.</p>\n<p>Ads never run inside our games and tools (Check Six, Flintwater, FeroPalette, FeroWrangler and Colonial Companions).</p>"),
     ("Our pages load their scripts, styles, fonts and images from FeroForge itself, not from outside services, so visiting doesn't quietly send your information to anyone else. The site also uses a strict security policy that stops its pages from sending data to other websites.",
      "Our games and tools load their scripts, styles, fonts and images from FeroForge itself, and a strict security policy stops them from sending data to any other website. Our other pages also load Google's advertising code, as described above."),
 ]

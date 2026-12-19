@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flintwater | FeroForge</title>
+<meta name="description" content="Flintwater: a pixel art stone age survival game. Fish, build, hunt with a bow, explore five lands and slowly win the trust of a wolf. Free to play in your browser.">
+<link rel="canonical" href="https://feroforge.com/flintwater/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flintwater">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2b1b16">
+<link rel="stylesheet" href="game.css?v=f4336b0b">
+</head>
+<body class="titled">
+<canvas id="field"></canvas>
+<div id="load">Loading…</div>
+<aside>
+  <div class="left">
+    <button id="stats" class="box" data-do="0" aria-label="Survival status"></button>
+    <div id="chips"></div>
+    <div id="goal"></div>
+  </div>
+  <section>
+    <button id="clock" class="box clock" aria-label="Map"><span id="sky"></span><div><div id="time"></div><div id="weather"></div></div></button>
+    <button id="help" class="box" aria-label="Menu" data-do="1"></button>
+  </section>
+</aside>
+<div id="note" role="status"></div>
+<div id="feed"></div>
+<div id="hint"></div>
+<div id="fight" class="box" hidden>
+  <div class="top"><span id="fishpic"></span><span id="species"></span><span id="cue"></span></div>
+  <div class="meter"><span>Line in</span><i><b id="progress"></b></i></div>
+  <div class="meter"><span>Tension</span><i class="danger"><b id="strain"></b></i></div>
+  <div class="meter thin"><span>Fight</span><i><b id="stamina"></b></i></div>
+</div>
+<nav>
+  <button data-do="2" id="nCraft"></button>
+  <button id="use" data-do="3"></button>
+  <button data-do="4" id="nDrink"></button>
+  <button data-do="5" id="nPack"></button>
+  <button id="nBait" hidden></button>
+  <button id="nBoat" hidden></button>
+  <button id="nBow" hidden></button>
+</nav>
+<dialog id="panel"></dialog>
+<div id="card"></div>
+<div id="toasts"></div>
+<div id="region"></div>
+<div id="fade"></div>
+<div id="title">
+  <div class="art"></div>
+  <div class="card">
+    <h1>Flintwater</h1>
+    <p id="where"></p>
+    <button id="go" class="gold big" data-do="6">Begin</button>
+    <small>WASD to walk · Click to act · Saves automatically</small>
+  </div>
+</div>
+<script src="game.js?v=f4336b0b"></script>
+</body>
+</html>

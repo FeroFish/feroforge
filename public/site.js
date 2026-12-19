@@ -23,7 +23,7 @@ function cancel(){$('rotate').hidden=true;$('cancel').hidden=true;$('play').hidd
 $('play').onclick=()=>{if(mobile)enter();else load();};$('cancel').onclick=cancel;$('exit').onclick=leave;$('expand').onclick=enter;
 function fsChange(){if(full&&!(document.fullscreenElement||document.webkitFullscreenElement)&&!mobile){full=false;game.classList.remove('full');document.body.classList.remove('lock');$('exit').hidden=true;}}
 document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);addEventListener('keydown',e=>{if(e.key==='Escape'&&full)leave();});
-function route(){const id=['home','colonial','checksix','palette','wrangler','about'].includes(location.hash.slice(1))?location.hash.slice(1):'home';if(id!=='home'&&full)leave();document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==id);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(id==='palette'&&!$('paletteframe').hasAttribute('src'))$('paletteframe').src='feropalette/';if(id==='wrangler'&&!$('wrangleframe').hasAttribute('src'))$('wrangleframe').src='ferowrangler/';scrollTo(0,0);}
+function route(){const id=['home','colonial','checksix','flintwater','palette','wrangler','about'].includes(location.hash.slice(1))?location.hash.slice(1):'home';if(id!=='home'&&full)leave();document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==id);document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(id==='palette'&&!$('paletteframe').hasAttribute('src'))$('paletteframe').src='feropalette/';if(id==='wrangler'&&!$('wrangleframe').hasAttribute('src'))$('wrangleframe').src='ferowrangler/';scrollTo(0,0);}
 addEventListener('hashchange',route);route();
 // [category, date, title, body, optional picture {src, alt, w, h}] — newest first.
 // Every game update gets an 'Update' entry here listing what changed.
@@ -33,4 +33,6 @@ for(const name of ['All','Update','News','Development','Bug fixes','Roadmap']){c
 
 // Check Six loads only when Play is pressed. Phones open it on its own page (it's an upright, full-screen game).
 $('jetplay').onclick=()=>{if(mobile){location.href='check-six/';return;}const f=$('jetframe');if(!f.hasAttribute('src'))f.src='check-six/';f.hidden=false;$('jetgate').hidden=true;f.focus();};
+// Flintwater works the same way: loaded on Play, and opened on its own page on phones.
+$('flintplay').onclick=()=>{if(mobile){location.href='flintwater/';return;}const f=$('flintframe');if(!f.hasAttribute('src'))f.src='flintwater/';f.hidden=false;$('flintgate').hidden=true;f.focus();};
 $('backtop').onclick=()=>{window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};

@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://feroforge.com/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://feroforge.com/check-six/</loc>
@@ -38,7 +38,7 @@
   </url>
   <url>
     <loc>https://feroforge.com/news/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://feroforge.com/news/check-six-plane-animation/</loc>
@@ -63,5 +63,17 @@
   <url>
     <loc>https://feroforge.com/news/check-six-cockpit-and-music/</loc>
     <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://feroforge.com/flintwater/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://feroforge.com/guides/flintwater/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://feroforge.com/news/flintwater-living-valley/</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
 </urlset>

@@ -5,7 +5,7 @@
 The game ships as one offline HTML file. Here it is split into a script, a stylesheet, art and two
 fonts, and every inline click handler becomes an event listener, so it runs under the strict
 security policy in public/_headers (scripts only from this site, no network requests).
-The source folder is the "source" folder inside Flintwater.zip plus title.png and the two font files.
+The source folder is the "source" folder inside Flintwater.zip.
 """
 import hashlib, json, re, sys
 from pathlib import Path
@@ -14,7 +14,7 @@ from fontTools.ttLib import TTFont
 
 SRC = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parent.parent / "public" / "flintwater"
-ORDER = "logic render world angling beasts ecology archery dog camp life ui".split()
+ORDER = "logic render world ground angling beasts ecology archery dog camp life kit bees village ui".split()
 (OUT / "art").mkdir(parents=True, exist_ok=True)
 (OUT / "fonts").mkdir(exist_ok=True)
 
@@ -22,7 +22,7 @@ for name in ("atlas", "terrain_tiles", "rock"):  # pixel-exact
     Image.open(SRC / f"{name}.png").convert("RGBA" if name == "atlas" else "RGB").save(OUT / "art" / f"{name}.webp", lossless=True, quality=100, method=6, exact=True)
 title = Image.open(SRC / "title.png").convert("RGB")
 title.save(OUT / "art" / "title.webp", quality=90, method=6)
-for src, dst in (("PixelifySans-Medium.ttf", "pixelify.woff"), ("flint.ttf", "flint.woff")):
+for src, dst in (("PixelifySans-Medium.ttf", "pixelify.woff"), ("flintfont.ttf", "flint.woff")):
     f = TTFont(SRC / src)
     f.flavor = "woff"
     f.save(OUT / "fonts" / dst)
@@ -32,7 +32,7 @@ atlas = json.loads((SRC / "atlas.json").read_text())
 atlas["terrain"], atlas["img"] = f"art/terrain_tiles.webp?v={tag}", f"art/atlas.webp?v={tag}"
 js = "\n".join((SRC / f"{n}.js").read_text() for n in ORDER)
 html = (SRC / "index.html").read_text()
-css = (SRC / "style.css").read_text()
+css = (SRC / "style.css").read_text().replace("/*KIT*/", (SRC / "kit.css").read_text())  # carved wood kit, small enough to stay inline
 
 # inline handlers -> data-do="n", run by one listener
 calls = []
@@ -54,7 +54,7 @@ v = hashlib.sha256((js + css).encode()).hexdigest()[:8]
 html = re.sub(r"<style>.*?</style>", f'<link rel="stylesheet" href="game.css?v={v}">', html, flags=re.S)
 html = re.sub(r"<script>.*?</script>", f'<script src="game.js?v={v}"></script>', html, flags=re.S)
 html = html.replace("<title>Flintwater</title>", """<title>Flintwater | FeroForge</title>
-<meta name="description" content="Flintwater: a pixel art stone age survival game. Fish, build, hunt with a bow, explore five lands and slowly win the trust of a wolf. Free to play in your browser.">
+<meta name="description" content="Flintwater: a pixel art stone age survival game. Fish, build, hunt with a bow, wear your own paths, keep bees and grow a cave into a village. Free to play in your browser.">
 <link rel="canonical" href="https://feroforge.com/flintwater/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="manifest" href="manifest.webmanifest">
@@ -71,10 +71,10 @@ html = html.replace("<title>Flintwater</title>", """<title>Flintwater | FeroForg
 # icons: the caveman at his fire, on meadow green
 sheet = Image.open(SRC / "atlas.png").convert("RGBA")
 def cut(n):
-    x, y, w, h, ax, ay = atlas["f"][n]
+    x, y, w, h, ax, ay = atlas["g"][n]
     return sheet.crop((x, y, x + w, y + h)), ax, ay
 icon = Image.new("RGBA", (64, 64), "#7cc832")
-for n, x, y in (("dog_s0", 49, 58), ("idle_s0", 24, 59)):
+for n, x, y in (("dog_s0", 48, 56), ("idle_s0", 22, 57)):
     im, ax, ay = cut(n)
     icon.alpha_composite(im, (max(0, x - ax), max(0, y - ay)))
 for s in (180, 192, 512):

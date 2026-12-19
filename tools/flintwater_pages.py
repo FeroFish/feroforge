@@ -10,15 +10,15 @@ def fig(name, alt, caption):
             f'<figcaption>{caption}</figcaption></figure>')
 
 
-TABS = """<nav class="guidetabs" aria-label="Flintwater"><a href="/guides/flintwater/"{a}>How to play</a><a href="/news/flintwater-living-valley/"{b}>Development notes</a><a href="/#flintwater">Development log</a><a href="/flintwater/" class="playlink">Play Flintwater ↗</a></nav>"""
+TABS = """<nav class="guidetabs" aria-label="Flintwater"><a href="/guides/flintwater/"{a}>How to play</a><a href="/news/flintwater-village/"{b}>Development notes</a><a href="/#flintwater">Development log</a><a href="/flintwater/" class="playlink">Play Flintwater ↗</a></nav>"""
 
 guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <div class="eyebrow">FLINTWATER · GUIDE</div>
 <h1>How to play Flintwater</h1>
 <p class="lead">Flintwater is a pixel art stone age survival game. You wake in a cave beside an old pond with nothing but your hands. Gather, fish, hunt and build your way to a real home, then set out across a valley where every animal is busy living its own life.</p>
-<p class="byline">By FeroForge · December 19, 2026 · About an 8 minute read</p>
+<p class="byline">By FeroForge · December 19, 2026 · About a 10 minute read</p>
 
-<div class="toc"><strong>On this page</strong><a href="#start">Your first day</a><a href="#controls">Controls</a><a href="#alive">Staying alive</a><a href="#fishing">Fishing</a><a href="#boats">Docks and boats</a><a href="#valley">The five lands</a><a href="#wildlife">Wildlife</a><a href="#archery">Archery</a><a href="#wolf">From wolf to dog</a><a href="#stews">Stews</a><a href="#legends">Legends</a><a href="#journey">Goals and stats</a><a href="#saves">Saving</a></div>
+<div class="toc"><strong>On this page</strong><a href="#start">Your first day</a><a href="#controls">Controls</a><a href="#alive">Staying alive</a><a href="#tools">Tools and crafting</a><a href="#cooking">Cooking</a><a href="#paths">Paths and tall grass</a><a href="#bees">Bees and honey</a><a href="#village">Your village</a><a href="#fishing">Fishing</a><a href="#boats">Docks and boats</a><a href="#valley">The five lands</a><a href="#wildlife">Wildlife</a><a href="#archery">Archery</a><a href="#wolf">From wolf to dog</a><a href="#stews">Stews</a><a href="#legends">Legends</a><a href="#journey">Goals and stats</a><a href="#saves">Saving</a></div>
 
 <h2 id="start">Your first day</h2>
 <ol>
@@ -37,7 +37,7 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <tr><td>Sneak</td><td>Hold Z</td></tr>
 <tr><td>Use, gather, fish</td><td>Click it, or press E</td></tr>
 <tr><td>Drink or refill</td><td>Q</td></tr>
-<tr><td>Craft, pack, map, journey</td><td>C, B, M and J</td></tr>
+<tr><td>Craft, pack, map, journey, village</td><td>C, B, M, J and L</td></tr>
 <tr><td>Ready or lower the bow</td><td>G, then hold to draw and let go to shoot</td></tr>
 <tr><td>Change bait or arrows</td><td>F</td></tr>
 <tr><td>Board or leave a boat</td><td>X</td></tr>
@@ -54,6 +54,45 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <li><strong>If you collapse,</strong> you can wake at camp with your buildings and half your loose materials. On Harsh there is no second chance. Choose Gentle, Normal or Harsh in the menu.</li>
 </ul>
 {fig("night", "The caveman warming himself by the fire at night in front of a thatched hut", "Night in camp. The dotted ring shows how far the fire keeps you warm.")}
+
+<h2 id="tools">Tools and crafting</h2>
+<p>The axe, pick, sickle, spade and knife each grow through four steps: rough, flint, bone and obsidian. Every step works faster and brings back more. You can make the rough ones by hand. The others need a knapping bench.</p>
+<p>The crafting book is sorted by what a thing is for, from Tools and Camp to Farm &amp; bees. Type in the search box to find anything, or switch on <strong>Ready</strong> to see only what you can make right now. A small knot on an item means you have to stand near the place it's made.</p>
+{fig("crafting", "The crafting book open on the Tools page, showing the pick and what it costs", "Pick an item on the left to see what it does, what it costs and where it's made.")}
+
+<h2 id="cooking">Cooking</h2>
+<table class="stats"><thead><tr><th>Where</th><th>What it makes</th></tr></thead><tbody>
+<tr><td>Lit campfire</td><td>Fish skewers, leaf-baked fish, mushrooms, nuts, eggs and tea</td></tr>
+<tr><td>Stew pot</td><td>Stews, soup, omelette, mashed roots, chowder and honey drink</td></tr>
+<tr><td>Clay oven</td><td>Flatbread, honey cakes and berry pie</td></tr>
+<tr><td>Drying rack</td><td>Jerky and dried fruit, which keep for good</td></tr>
+<tr><td>Smoker</td><td>Smoked fish and meat that last for days</td></tr>
+<tr><td>Grinding stone</td><td>Flour from grass seeds, trail mix and fruit salad</td></tr>
+</tbody></table>
+
+<h2 id="paths">Paths and tall grass</h2>
+<p>There are no roads in the valley. Grass you cross often thins to a trail, and a trail you walk every day wears down to bare earth. Villagers wear paths too. Leave one alone and the grass grows back, faster after rain.</p>
+<p>Tall grass sways, parts around you and makes it harder for animals to notice you. Cut it for grass, seeds and the odd cricket; a better sickle clears a wider patch.</p>
+
+<h2 id="bees">Bees and honey</h2>
+<p>Wild hives are rare: up to four in the whole valley, always near flowers. The bees fly from bloom to bloom and leave you alone. Where they work, new flowers spring up and gardens grow faster.</p>
+<ol>
+<li>Make a <strong>smoke bundle</strong> by hand, or a clay <strong>smoke pot</strong> at the kiln, which never wears out.</li>
+<li>Click the hive and choose <strong>Smoke</strong>. The bees turn drowsy.</li>
+<li>Take the honey, comb and wax. A hive refills as the bees bring in pollen.</li>
+</ol>
+<p>Rob a hive without smoke, or fell a tree right beside it, and they'll chase you. Run, get into water, go inside or stand in smoke. Later you can build a straw beehive and a bee garden of your own.</p>
+{fig("bees", "Bees flying between wildflowers around a wild hive in a meadow", "A wild hive in the meadow. Leave them be and they'll leave you be.")}
+
+<h2 id="village">Your village</h2>
+<p>Shelters, a lit fire and a good village score bring travellers to your camp. Share a cooked meal and they stay. There are four people to find, and the village page (<kbd>L</kbd>) shows what the next one is looking for.</p>
+<ul>
+<li><strong>Jobs:</strong> click a villager to choose theirs, such as chopping wood, breaking stone, foraging, gardening or keeping the fires lit.</li>
+<li><strong>Stores:</strong> build a storage basket so they have somewhere to bring things. You can take from it whenever you like.</li>
+<li><strong>Meals:</strong> each villager eats one meal from the stores every evening, so keep some food in there.</li>
+</ul>
+<p>A well, a meeting fire, a market mat with a daily trader, ovens, gardens and decorations all raise your score, from lone camp to great village.</p>
+{fig("village-dusk", "Villagers gathering at the meeting fire at dusk", "When the light goes, everyone comes back to the fire.")}
 
 <h2 id="fishing">Fishing</h2>
 <p>Click where you want the hook to land. When the float splashes, click quickly for a perfect hook, then <strong>hold</strong> to reel. Let go when the tension bar reaches red or the line snaps. When the fish runs, steer the other way with A or D. Too much slack and it shakes the hook.</p>
@@ -77,7 +116,7 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <tr><td>White Shoulder</td><td>Snow, ice crystals, salt, wolves and mammoths. Bring furs and a torch.</td></tr>
 <tr><td>Sunspear Steppe</td><td>Golden grass, obsidian, giant bones, bison and the sabertooth</td></tr>
 </tbody></table>
-<p>Two trails cross the river on stepping stones. Press <kbd>M</kbd>, or click the clock, for a map that fills in as you explore.</p>
+<p>Stepping stones cross the river in two places. Press <kbd>M</kbd>, or click the clock, for a map that fills in as you explore.</p>
 {fig("map", "The valley map with the pond, the river and the five lands, partly hidden", "The map fills in as you walk.")}
 
 <h2 id="wildlife">Wildlife</h2>
@@ -86,7 +125,7 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 {fig("steppe", "Bison grazing and resting on the golden steppe while a sabertooth watches", "A bison herd on Sunspear Steppe, with a sabertooth keeping its distance.")}
 
 <h2 id="archery">Archery</h2>
-<p>Craft a bow under <strong>Hunt</strong>. Press G to ready it, hold to draw, and let go as the drifting aim crosses your mark. An animal that hasn't noticed you takes far more harm, so patience beats speed. Arrows stick where they land and can be picked up again.</p>
+<p>Craft a bow under <strong>Hunting</strong>. Press G to ready it, hold to draw, and let go as the drifting aim crosses your mark. An animal that hasn't noticed you takes far more harm, so patience beats speed. Arrows stick where they land and can be picked up again.</p>
 <p>A fletching stump makes flint, bone and fire arrows, plus better bows. Put up a target to practise: shoot rounds of five, and the further back you stand, the more each ring is worth.</p>
 {fig("archery", "The caveman drawing his bow at a straw target with a Bullseye message", "Target practice. Straw, hide and swinging mammoth targets can all be crafted.")}
 
@@ -110,15 +149,15 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <p>Six legendary fish and seven legendary animals live in the valley. Each one shows itself only at its own time, place and weather, and the Legends page gives you a clue for each. Legendary fish also need the right bait or lure and better tackle. Every legendary animal you bring down leaves you with a permanent gift.</p>
 
 <h2 id="journey">Goals and stats</h2>
-<p>Press <kbd>J</kbd> for your journey: a path of goals, three new challenges every day, 63 achievements painted on the cave wall, field notes, and a page of lifetime stats. Achievements and stats carry on even when you start a new life.</p>
+<p>Press <kbd>J</kbd> for your journey: a path of goals, three new challenges every day, 73 achievements painted on the cave wall, field notes, and a page of lifetime stats. Achievements and stats carry on even when you start a new life.</p>
 
 <h2 id="saves">Saving</h2>
 <p>Flintwater saves by itself in your browser, on your own device. There's no account, and nothing is sent anywhere. Clearing this site's data in your browser clears your save too. For missing materials, open <strong>Craft</strong> and choose <strong>Materials</strong>: it lists where to find or make everything in the game.</p>
 
-<div class="cta"><a class="btn" href="/flintwater/">Play Flintwater</a><a href="/news/flintwater-living-valley/">Read the development notes →</a></div>
+<div class="cta"><a class="btn" href="/flintwater/">Play Flintwater</a><a href="/news/flintwater-village/">Read the development notes →</a></div>
 """
 page("/guides/flintwater/", "How to play Flintwater: complete guide | FeroForge",
-     "Learn Flintwater: controls, survival, fishing and bait, docks and boats, the five lands, wildlife, archery, taming a wolf, stews, legends and stats.", guide, section="flintwater", og="flintwater/camp")
+     "Learn Flintwater: controls, tools, cooking, paths, bees, building a village, fishing and bait, docks and boats, the five lands, wildlife, archery, taming a wolf, stews, legends and stats.", guide, section="flintwater", og="flintwater/camp")
 
 post = TABS.format(a="", b=' aria-current="page"') + f"""
 <div class="eyebrow">FLINTWATER · DEVELOPMENT NOTES</div>
@@ -158,3 +197,38 @@ post = TABS.format(a="", b=' aria-current="page"') + f"""
 """
 page("/news/flintwater-living-valley/", "Introducing Flintwater, a stone age survival game | FeroForge",
      "Flintwater is a free pixel art survival game: fish, build, explore five lands, watch wildlife that lives its own life, and slowly win the trust of a wolf.", post, section="flintwater", og="flintwater/camp")
+
+
+village = TABS.format(a="", b=' aria-current="page"') + f"""
+<div class="eyebrow">FLINTWATER · DEVELOPMENT NOTES</div>
+<h1>Flintwater: from a cave to a village</h1>
+<p class="byline">By FeroForge · December 19, 2026 · About a 4 minute read</p>
+<p class="lead">The biggest Flintwater update so far is ready to play. People can now come and live with you, bees work the flowers, the paths are yours to make, and the whole game has a new chunkier look with an interface carved out of wood.</p>
+{fig("village", "A stone age village with huts, an oven, a well, gardens and dirt paths worn between them", "A camp that became a village. Every path here was worn by walking.")}
+
+<h2>Paths you make by walking</h2>
+<p>The old dirt road is gone. The ground remembers footsteps instead: short grass thins to a trail, and a trail used every day becomes bare earth. Stop using it and it grows over. After a few days you can read your own habits in the ground, from the cave to the pond and from the pond to the fire.</p>
+<p>There's tall grass now too. It sways, parts as you wade through, hides you from animals, and can be cut.</p>
+
+<h2>Bees, honey and smoke</h2>
+<p>Beehives used to be another thing to click. Now they're rare, and they're alive. Bees leave at dawn, carry pollen from flower to flower and come home again. New flowers grow where they've been, gardens ripen sooner, and the hive fills with honey. They never sting unless you rob them. Bring smoke and you can take the honey in peace. Forget the smoke and you'd better be near the water.</p>
+{fig("bees", "Bees among wildflowers around a hive", "Bees at work around a wild hive.")}
+
+<h2>Better tools, sorted sensibly</h2>
+<p>Five tools, from axe to knife, each grow from rough stone through flint and bone to obsidian, and every step is faster. The crafting book was rebuilt around how you use things, with a search box and a switch that shows only what you can make right now.</p>
+<p>Cooking happens where it should: skewers and tea over the campfire, stews and chowder in the pot, bread and pies in the oven, jerky on the drying rack.</p>
+{fig("cooking", "The food page of the crafting book, sorted by campfire, pot, oven, drying rack and grinding stone", "Food, sorted by the fire it's cooked on.")}
+
+<h2>People</h2>
+<p>Four people are out there looking for somewhere to live. Build shelters, keep a fire going and one of them may walk up to it. Share a meal and they stay. They take on jobs, carry what they find to the stores, wear their own paths, sit round the fire at dusk and sleep in the huts you built.</p>
+{fig("village-dusk", "Villagers by the meeting fire in the evening", "Evening at the meeting fire.")}
+
+<h2>A new look</h2>
+<p>Everything in the world now sits on one grid of bigger pixels and shares one set of colours, so trees, animals, people and buildings finally look like they were made together. The menus, buttons and bars are new as well: carved wood, birch bark, rope and leaves, with lettering drawn for the game.</p>
+
+<h2>Your old camp is safe</h2>
+<p>Saves from the last version carry over. Old gear turns into the matching new tool. We'd love to know how it plays: if something feels off, <a href="/contact/">tell us</a>. The <a href="/guides/flintwater/">how-to-play guide</a> covers all the new parts, and you can still read about <a href="/news/flintwater-living-valley/">the living valley update</a>.</p>
+<div class="cta"><a class="btn" href="/flintwater/">Play Flintwater</a><a href="/news/">← All news</a></div>
+"""
+page("/news/flintwater-village/", "Flintwater: from a cave to a village | FeroForge",
+     "The new Flintwater update: villagers who move in, bees and honey, paths worn by walking, upgradeable tools, real kitchens and a new carved-wood look.", village, section="flintwater", og="flintwater/village")

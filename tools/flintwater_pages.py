@@ -29,6 +29,7 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <li>Drink at the water's edge (<kbd>Q</kbd>), and sleep in the cave until morning. It's dry, warm and safe.</li>
 </ol>
 <p>The goal box in the corner always shows a good next step. Click it to see the whole list. Small hint cards explain new things as they come up; turn them off on the card, or on and off under <strong>Hints</strong> in the menu.</p>
+<p>If the game runs slowly on your device, or you want to save battery, open the menu and set <strong>Graphics</strong> to Light.</p>
 
 <h2 id="controls">Controls</h2>
 <p>Flintwater plays best on a computer with a mouse and keyboard, and it also works on phones and tablets: tap to walk, gather, build and fish.</p>

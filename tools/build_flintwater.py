@@ -50,6 +50,32 @@ css = (css.replace("data:font/ttf;base64,%FONT%", "fonts/pixelify.woff").replace
        .replace("%TITLE%", f"art/title.webp?v={tag}").replace("%TITLETALL%", f"art/title_tall.webp?v={tag}").replace("%ROCK%", f"art/rock.webp?v={tag}"))
 assert "%" + "FONT" not in css and "onclick=" not in html + js
 
+def slim(code):
+    """Drops whole-line and block comments that start a line, and indentation. Never touches a line
+    inside a backtick string, so the game reads the same text."""
+    out, tick, block = [], False, False
+    for line in code.split("\n"):
+        bare = line.strip()
+        if block:
+            block = "*/" not in bare
+            continue
+        if not tick:
+            if bare.startswith("/*"):
+                if "*/" not in bare:
+                    block = True
+                    continue
+                if bare.endswith("*/"):
+                    continue
+            if not bare or bare.startswith("//"):
+                continue
+        ticks = len(re.sub(r"\\.", "", line).replace("'`'", "").split("`")) - 1
+        out.append(line if tick else bare)
+        if ticks % 2:
+            tick = not tick
+    return "\n".join(out)
+full = len(js)
+js = slim(js)
+print(f"script {full // 1024} KB -> {len(js) // 1024} KB")
 v = hashlib.sha256((js + css).encode()).hexdigest()[:8]
 html = re.sub(r"<style>.*?</style>", f'<link rel="stylesheet" href="game.css?v={v}">', html, flags=re.S)
 html = re.sub(r"<script>.*?</script>", f'<script src="game.js?v={v}"></script>', html, flags=re.S)

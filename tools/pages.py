@@ -7,7 +7,7 @@ Edit the page text below, then run:  python3 tools/pages.py
 from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parent.parent / "public"
-VERSION = "v0.72.0"
+VERSION = "v0.73.0"
 
 HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="https://feroforge.com{path}">

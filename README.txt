@@ -44,3 +44,6 @@ v0.71.0 Flintwater village update: villagers, bees and smoke, paths worn by walk
 
 
 v0.72.0 Flintwater caves update: eight caves with guardians, real-time combat, levels, perks, relics, villager favours, night events, hints, buildings that turn four ways, hunter or huntress at the start of a new game, and a new start screen (wide and tall pictures plus a drawn logo). tools/build_flintwater.py now also packs fight.js, grow.js, cave.js, hints.js, cave_tiles, title_tall and title_logo. News post /news/flintwater-caves/, guide sections (fighting, caves, levels), development log entry, new and retaken screenshots, sitemap.
+
+
+v0.73.0 Flintwater tune-up: ground and shoreline foam are prepared in small strips ahead of the player, tinted sprites are made on demand instead of as whole sheets, lamplight and grass are drawn from prepared pictures, one 250-colour palette for all sprites (atlas 807 KB to about 520 KB), comments and indentation stripped from the web script, long cache for versioned files, varied turf and natural snow, Graphics setting (Auto, Full, Light). Screenshots retaken.

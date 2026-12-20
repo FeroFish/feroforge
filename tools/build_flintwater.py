@@ -14,13 +14,13 @@ from fontTools.ttLib import TTFont
 
 SRC = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parent.parent / "public" / "flintwater"
-ORDER = "logic render world ground angling beasts ecology archery dog camp life kit bees village fight grow cave hints ui".split()
+ORDER = "logic render solid world ground angling beasts ecology hunt waters archery dog camp life kit bees village fight grow cave hints wildgear squatch river rooted ages ui".split()
 (OUT / "art").mkdir(parents=True, exist_ok=True)
 (OUT / "fonts").mkdir(exist_ok=True)
 
-for name in ("atlas", "terrain_tiles", "cave_tiles", "rock", "title_logo"):  # pixel-exact
-    Image.open(SRC / f"{name}.png").convert("RGBA" if name in ("atlas", "title_logo") else "RGB").save(OUT / "art" / f"{name}.webp", lossless=True, quality=100, method=6, exact=True)
-for name in ("title", "title_tall"):
+for name in ("rock", "title_logo"):  # pixel-exact
+    Image.open(SRC / f"{name}.png").convert("RGBA" if name == "title_logo" else "RGB").save(OUT / "art" / f"{name}.webp", lossless=True, quality=100, method=6, exact=True)
+for name in ("atlas", "terrain", "cave", "title", "title_tall"):  # already packed by the game's own build
     (OUT / "art" / f"{name}.webp").write_bytes((SRC / f"{name}.webp").read_bytes())
 for src, dst in (("PixelifySans-Medium.ttf", "pixelify.woff"), ("flintfont.ttf", "flint.woff")):
     f = TTFont(SRC / src)
@@ -29,7 +29,7 @@ for src, dst in (("PixelifySans-Medium.ttf", "pixelify.woff"), ("flintfont.ttf",
 tag = hashlib.sha256(b"".join(p.read_bytes() for p in sorted((OUT / "art").glob("*.webp")))).hexdigest()[:8]
 
 atlas = json.loads((SRC / "atlas.json").read_text())
-atlas["terrain"], atlas["cave"], atlas["img"] = (f"art/{n}.webp?v={tag}" for n in ("terrain_tiles", "cave_tiles", "atlas"))
+atlas["terrain"], atlas["cave"], atlas["img"] = (f"art/{n}.webp?v={tag}" for n in ("terrain", "cave", "atlas"))
 js = "\n".join((SRC / f"{n}.js").read_text() for n in ORDER)
 html = (SRC / "index.html").read_text().replace("%LOGO%", f"art/title_logo.webp?v={tag}")
 css = (SRC / "style.css").read_text().replace("/*KIT*/", (SRC / "kit.css").read_text())  # carved wood kit, small enough to stay inline
@@ -80,7 +80,7 @@ v = hashlib.sha256((js + css).encode()).hexdigest()[:8]
 html = re.sub(r"<style>.*?</style>", f'<link rel="stylesheet" href="game.css?v={v}">', html, flags=re.S)
 html = re.sub(r"<script>.*?</script>", f'<script src="game.js?v={v}"></script>', html, flags=re.S)
 html = html.replace("<title>Flintwater</title>", """<title>Flintwater | FeroForge</title>
-<meta name="description" content="Flintwater: a pixel art stone age survival game. Fish, build, hunt with a bow, wear your own paths, keep bees and grow a cave into a village. Free to play in your browser.">
+<meta name="description" content="Flintwater: a pixel art stone age survival game. Fish, build, hunt with a bow, wear your own paths, brew potions and climb from bare hands to crystal. Free to play in your browser.">
 <link rel="canonical" href="https://feroforge.com/flintwater/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="manifest" href="manifest.webmanifest">
@@ -95,12 +95,12 @@ html = html.replace("<title>Flintwater</title>", """<title>Flintwater | FeroForg
 (OUT / "game.css").write_text(css)
 
 # icons: the caveman at his fire, on meadow green
-sheet = Image.open(SRC / "atlas.png").convert("RGBA")
+sheet = Image.open(SRC / "atlas.webp").convert("RGBA")
 def cut(n):
     x, y, w, h, ax, ay = atlas["g"][n]
     return sheet.crop((x, y, x + w, y + h)), ax, ay
-icon = Image.new("RGBA", (64, 64), "#7cc832")
-for n, x, y in (("dog_s0", 48, 56), ("idle_s0", 22, 57)):
+icon = Image.new("RGBA", (64, 64), "#6f8f3c")
+for n, x, y in (("dog_s0", 42, 56), ("idle_s0", 17, 57)):
     im, ax, ay = cut(n)
     icon.alpha_composite(im, (max(0, x - ax), max(0, y - ay)))
 for s in (180, 192, 512):

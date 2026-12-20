@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Flintwater | FeroForge</title>
-<meta name="description" content="Flintwater: a pixel art stone age survival game. Fish, build, hunt with a bow, wear your own paths, keep bees and grow a cave into a village. Free to play in your browser.">
+<meta name="description" content="Flintwater: a pixel art stone age survival game. Fish, build, hunt with a bow, wear your own paths, brew potions and climb from bare hands to crystal. Free to play in your browser.">
 <link rel="canonical" href="https://feroforge.com/flintwater/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Flintwater">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2b1b16">
-<link rel="stylesheet" href="game.css?v=07008e1e">
+<link rel="stylesheet" href="game.css?v=0aa08852">
 </head>
 <body class="titled">
 <canvas id="field"></canvas>
@@ -50,6 +50,7 @@
   <button id="nBait" hidden></button>
   <button id="nBoat" hidden></button>
   <button id="nBow" hidden></button>
+  <button id="nSneak" hidden></button>
   <button id="nRoll" hidden></button>
   <button id="nArm" hidden></button>
 </nav>
@@ -61,7 +62,7 @@
 <div id="title">
   <div class="art"></div>
   <div class="sign">
-    <h1 aria-label="Flintwater"><img class="logo" src="art/title_logo.webp?v=88219ffa" alt=""></h1>
+    <h1 aria-label="Flintwater"><img class="logo" src="art/title_logo.webp?v=d5beebd4" alt=""></h1>
     <p id="where"></p>
     <div class="starts"><button id="go" class="gold big" data-do="6">New game</button><button id="again" class="big" data-do="7" hidden>New game</button></div>
     <small>WASD to walk · Click to act · Saves automatically</small>
@@ -71,12 +72,13 @@
   <div class="inner box2k">
     <h2>Who are you?</h2>
     <div class="pair">
-      <button class="who" data-k="m"><canvas width="48" height="44"></canvas><b>Hunter</b></button>
-      <button class="who" data-k="f"><canvas width="48" height="44"></canvas><b>Huntress</b></button>
+      <button class="who" data-k="m"><canvas width="72" height="66"></canvas><b>Hunter</b></button>
+      <button class="who" data-k="f"><canvas width="72" height="66"></canvas><b>Huntress</b></button>
+      <button class="who" data-k="q"><canvas width="72" height="66"></canvas><b>? ? ?</b></button>
     </div>
     <button id="ready" class="gold big">Begin</button>
   </div>
 </div>
-<script src="game.js?v=07008e1e"></script>
+<script src="game.js?v=0aa08852"></script>
 </body>
 </html>

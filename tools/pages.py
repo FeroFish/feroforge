@@ -7,7 +7,7 @@ Edit the page text below, then run:  python3 tools/pages.py
 from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parent.parent / "public"
-VERSION = "v0.73.0"
+VERSION = "v0.74.0"
 
 HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="https://feroforge.com{path}">
@@ -327,7 +327,7 @@ about = """
 <div class="cards">
 <a class="tile" href="/#home"><div class="eyebrow">COZY · IN DEVELOPMENT</div><strong>Colonial Companions</strong><small>A cozy colonial-era companion game. Care for George, cook, garden, fish and make a home. Play it free in your browser.</small></a>
 <a class="tile" href="/#checksix"><div class="eyebrow">ARCADE · EARLY PREVIEW</div><strong>Check Six</strong><small>An endless jet dogfight built for phones. Shake the fighters on your tail, beat their missiles and get behind them.</small></a>
-<a class="tile" href="/#flintwater"><div class="eyebrow">SURVIVAL · EARLY PREVIEW</div><strong>Flintwater</strong><small>A pixel art stone age survival game. Fish, build, explore five lands where the animals live their own lives, fight through caves, win the trust of a wolf, and grow a camp into a village.</small></a>
+<a class="tile" href="/#flintwater"><div class="eyebrow">SURVIVAL · EARLY PREVIEW</div><strong>Flintwater</strong><small>A pixel art stone age survival game. Start with bare hands, hunt, fish and build, explore six lands where the animals live their own lives, fight through caves, win the trust of a wolf, and grow a camp into a village.</small></a>
 <a class="tile" href="/guides/feropalette/"><div class="eyebrow">FREE CREATOR TOOL</div><strong>FeroPalette</strong><small>A pixel art color toolkit: build palettes and ramps, study shading, recolor sprites and check accessibility.</small></a>
 </div>
 <p>We're also working on our next game, a colony survival game that mixes base building, resource management and tower defense. You'll hear about it here first.</p>
@@ -444,6 +444,7 @@ news = """
 <h1>News &amp; development notes</h1>
 <p class="lead">What we're working on and what's changed in our games. For Colonial Companions, see the <a href="/#colonial">development journal</a>.</p>
 <div class="cards">
+<a class="tile" href="/news/flintwater-wood-stone-crystal/"><div class="eyebrow">FLINTWATER · DECEMBER 19, 2026</div><strong>Flintwater: wood, stone and crystal</strong><small>Start with nothing, climb through three ages of gear, hunt with the wind, brew potions and poison, and explore a bigger valley.</small></a>
 <a class="tile" href="/news/flintwater-caves/"><div class="eyebrow">FLINTWATER · DECEMBER 19, 2026</div><strong>Flintwater: into the caves</strong><small>Eight caves to discover, real-time combat, levels, perks and relics, a huntress to play as, and buildings you can turn.</small></a>
 <a class="tile" href="/news/flintwater-village/"><div class="eyebrow">FLINTWATER · DECEMBER 19, 2026</div><strong>Flintwater: from a cave to a village</strong><small>Villagers who move in, bees and honey, paths worn by walking, better tools, real kitchens and a new carved-wood look.</small></a>
 <a class="tile" href="/news/flintwater-living-valley/"><div class="eyebrow">FLINTWATER · DECEMBER 19, 2026</div><strong>Introducing Flintwater and its living valley</strong><small>Our new pixel art survival game: fishing, boats, archery, five lands, wildlife that lives its own life, and a wolf that can become your dog.</small></a>

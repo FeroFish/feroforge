@@ -18,18 +18,20 @@ ORDER = "logic render solid world ground angling beasts ecology hunt waters arch
 (OUT / "art").mkdir(parents=True, exist_ok=True)
 (OUT / "fonts").mkdir(exist_ok=True)
 
-for name in ("rock", "title_logo"):  # pixel-exact
-    Image.open(SRC / f"{name}.png").convert("RGBA" if name == "title_logo" else "RGB").save(OUT / "art" / f"{name}.webp", lossless=True, quality=100, method=6, exact=True)
-for name in ("atlas", "terrain", "cave", "title", "title_tall"):  # already packed by the game's own build
+PAGES = sorted(p.stem for p in SRC.glob("atlas_*.webp"))  # the sprite sheet comes in pages
+for old in list((OUT / "art").glob("*")) + [f for f in (OUT / "fonts").glob("*.woff")]:
+    old.unlink()
+for name in (*PAGES, "terrain", "cave", "title", "title_tall", "title_logo", "rock"):  # already packed by the game's own build
     (OUT / "art" / f"{name}.webp").write_bytes((SRC / f"{name}.webp").read_bytes())
-for src, dst in (("PixelifySans-Medium.ttf", "pixelify.woff"), ("flintfont.ttf", "flint.woff")):
+for src, dst in (("YoungSerif-Regular.ttf", "youngserif.woff"), ("Lora-Bold.ttf", "lora.woff")):
     f = TTFont(SRC / src)
     f.flavor = "woff"
     f.save(OUT / "fonts" / dst)
 tag = hashlib.sha256(b"".join(p.read_bytes() for p in sorted((OUT / "art").glob("*.webp")))).hexdigest()[:8]
 
 atlas = json.loads((SRC / "atlas.json").read_text())
-atlas["terrain"], atlas["cave"], atlas["img"] = (f"art/{n}.webp?v={tag}" for n in ("terrain", "cave", "atlas"))
+atlas["terrain"], atlas["cave"] = (f"art/{n}.webp?v={tag}" for n in ("terrain", "cave"))
+atlas["img"] = [f"art/{n}.webp?v={tag}" for n in PAGES]
 js = "\n".join((SRC / f"{n}.js").read_text() for n in ORDER)
 html = (SRC / "index.html").read_text().replace("%LOGO%", f"art/title_logo.webp?v={tag}")
 css = (SRC / "style.css").read_text().replace("/*KIT*/", (SRC / "kit.css").read_text())  # carved wood kit, small enough to stay inline
@@ -46,7 +48,7 @@ js = re.sub(r'onclick="([^"]+)"', swap, js)
 js = ("const ATLAS = " + json.dumps(atlas, separators=(",", ":")) + ";\n" + js +
       "\n/* page buttons */\nconst DO = [" + ", ".join(f"() => {c}" for c in calls) + "];\n"
       "document.addEventListener('click', (e) => {\n  const b = e.target.closest?.('[data-do]');\n  if (b && !b.disabled) DO[b.dataset.do]();\n});\n")
-css = (css.replace("data:font/ttf;base64,%FONT%", "fonts/pixelify.woff").replace("data:font/ttf;base64,%BODY%", "fonts/flint.woff")
+css = (css.replace("data:font/woff2;base64,%FONT%", "fonts/youngserif.woff").replace("data:font/woff2;base64,%BODY%", "fonts/lora.woff")
        .replace("%TITLE%", f"art/title.webp?v={tag}").replace("%TITLETALL%", f"art/title_tall.webp?v={tag}").replace("%ROCK%", f"art/rock.webp?v={tag}"))
 assert "%" + "FONT" not in css and "onclick=" not in html + js
 
@@ -80,7 +82,7 @@ v = hashlib.sha256((js + css).encode()).hexdigest()[:8]
 html = re.sub(r"<style>.*?</style>", f'<link rel="stylesheet" href="game.css?v={v}">', html, flags=re.S)
 html = re.sub(r"<script>.*?</script>", f'<script src="game.js?v={v}"></script>', html, flags=re.S)
 html = html.replace("<title>Flintwater</title>", """<title>Flintwater | FeroForge</title>
-<meta name="description" content="Flintwater: a pixel art stone age survival game. Fish, build, hunt with a bow, wear your own paths, brew potions and climb from bare hands to crystal. Free to play in your browser.">
+<meta name="description" content="Flintwater: an ink and wash stone age survival game. Fish, build, hunt with a bow, wear your own paths, brew potions and climb from bare hands to crystal. Free to play in your browser.">
 <link rel="canonical" href="https://feroforge.com/flintwater/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="manifest" href="manifest.webmanifest">
@@ -94,17 +96,19 @@ html = html.replace("<title>Flintwater</title>", """<title>Flintwater | FeroForg
 (OUT / "game.js").write_text(js)
 (OUT / "game.css").write_text(css)
 
-# icons: the caveman at his fire, on meadow green
-sheet = Image.open(SRC / "atlas.webp").convert("RGBA")
+# icons: the caveman and his dog, on meadow green
+Q, PH = atlas["q"], atlas["ph"]
+sheets = [Image.open(SRC / f"{n}.webp").convert("RGBA") for n in PAGES]
 def cut(n):
     x, y, w, h, ax, ay = atlas["g"][n]
-    return sheet.crop((x, y, x + w, y + h)), ax, ay
-icon = Image.new("RGBA", (64, 64), "#6f8f3c")
-for n, x, y in (("dog_s0", 42, 56), ("idle_s0", 17, 57)):
+    k, y = y // PH, y % PH
+    return sheets[k].crop((x * Q, y * Q, (x + w) * Q, (y + h) * Q)), ax * Q, ay * Q
+icon = Image.new("RGBA", (128, 128), "#8a8f52")
+for n, x, y in (("dog_s0", 88, 114), ("idle_s0", 40, 116)):
     im, ax, ay = cut(n)
     icon.alpha_composite(im, (max(0, x - ax), max(0, y - ay)))
 for s in (180, 192, 512):
-    icon.resize((s, s), Image.NEAREST).convert("RGB").save(OUT / f"icon-{s}.png", optimize=True)
+    icon.resize((s, s), Image.LANCZOS).convert("RGB").save(OUT / f"icon-{s}.png", optimize=True)
 (OUT / "manifest.webmanifest").write_text(json.dumps({
     "name": "Flintwater", "short_name": "Flintwater", "description": "A stone age survival story.", "start_url": "./", "scope": "./",
     "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "background_color": "#2b1b16", "theme_color": "#2b1b16",

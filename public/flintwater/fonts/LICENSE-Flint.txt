@@ -1,1 +1,0 @@
-flint.woff is an original pixel font drawn for Flintwater by FeroForge (built by mkfont.py). It is not based on any other typeface.

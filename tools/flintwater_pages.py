@@ -10,13 +10,13 @@ def fig(name, alt, caption):
             f'<figcaption>{caption}</figcaption></figure>')
 
 
-TABS = """<nav class="guidetabs" aria-label="Flintwater"><a href="/guides/flintwater/"{a}>How to play</a><a href="/news/flintwater-wood-stone-crystal/"{b}>Development notes</a><a href="/#flintwater">Development log</a><a href="/flintwater/" class="playlink">Play Flintwater ↗</a></nav>"""
+TABS = """<nav class="guidetabs" aria-label="Flintwater"><a href="/guides/flintwater/"{a}>How to play</a><a href="/news/flintwater-ink-and-wash/"{b}>Development notes</a><a href="/#flintwater">Development log</a><a href="/flintwater/" class="playlink">Play Flintwater ↗</a></nav>"""
 
 guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <div class="eyebrow">FLINTWATER · GUIDE</div>
 <h1>How to play Flintwater</h1>
-<p class="lead">Flintwater is a pixel art stone age survival game. You wake on the shore of an old pond with nothing but your hands. Gather, fish, hunt and build your way to a real home, then set out across a valley where every animal is busy living its own life.</p>
-<p class="byline">By FeroForge · December 19, 2026 · About a 10 minute read</p>
+<p class="lead">Flintwater is a stone age survival game painted in ink and wash. You wake on the shore of an old pond with nothing but your hands. Gather, fish, hunt and build your way to a real home, then set out across a valley where every animal is busy living its own life.</p>
+<p class="byline">By FeroForge · December 20, 2026 · About a 10 minute read</p>
 
 <div class="toc"><strong>On this page</strong><a href="#start">Your first day</a><a href="#controls">Controls</a><a href="#alive">Staying alive</a><a href="#fighting">Fighting</a><a href="#caves">Caves</a><a href="#growing">Levels, perks and relics</a><a href="#tools">Tools and crafting</a><a href="#brewing">Brewing and poison</a><a href="#fences">Fences and gates</a><a href="#cooking">Cooking</a><a href="#paths">Paths and tall grass</a><a href="#bees">Bees and honey</a><a href="#village">Your village</a><a href="#fishing">Fishing</a><a href="#boats">Docks and boats</a><a href="#valley">The six lands</a><a href="#wildlife">Wildlife</a><a href="#hunting">Hunting with the wind</a><a href="#archery">Archery</a><a href="#wolf">From wolf to dog</a><a href="#stews">Stews</a><a href="#legends">Legends</a><a href="#journey">Goals and stats</a><a href="#saves">Saving</a></div>
 
@@ -219,7 +219,7 @@ guide = TABS.format(a=' aria-current="page"', b="") + f"""
 <h2 id="saves">Saving</h2>
 <p>Flintwater saves by itself in your browser, on your own device. There's no account, and nothing is sent anywhere. Clearing this site's data in your browser clears your save too. For missing materials, open <strong>Craft</strong> and choose <strong>Materials</strong>: it lists where to find or make everything in the game.</p>
 
-<div class="cta"><a class="btn" href="/flintwater/">Play Flintwater</a><a href="/news/flintwater-wood-stone-crystal/">Read the development notes →</a></div>
+<div class="cta"><a class="btn" href="/flintwater/">Play Flintwater</a><a href="/news/flintwater-ink-and-wash/">Read the development notes →</a></div>
 """
 page("/guides/flintwater/", "How to play Flintwater: complete guide | FeroForge",
      "Learn Flintwater: controls, fighting, caves, perks, tools, cooking, paths, bees, building a village, fishing and bait, docks and boats, hunting, brewing, the six lands, wildlife, archery, taming a wolf, stews, legends and stats.", guide, section="flintwater", og="flintwater/camp")
@@ -386,3 +386,40 @@ crystal = TABS.format(a="", b=' aria-current="page"') + f"""
 """
 page("/news/flintwater-wood-stone-crystal/", "Flintwater: wood, stone and crystal | FeroForge",
      "The biggest Flintwater update yet: start with nothing, craft wood, stone and crystal gear, hunt with the wind, brew potions and poison, and explore a bigger valley.", crystal, section="flintwater", og="flintwater/village")
+
+
+ink = TABS.format(a="", b=' aria-current="page"') + f"""
+<div class="eyebrow">FLINTWATER · DEVELOPMENT NOTES</div>
+<h1>Flintwater: ink and wash</h1>
+<p class="byline">By FeroForge · December 20, 2026 · About a 3 minute read</p>
+<p class="lead">Flintwater isn't a pixel art game any more. Every person, animal, tree, tool and menu has been redrawn in ink and soft washes of colour, like a page from an old field journal. The game underneath plays the same.</p>
+{fig("village", "A stone age village with huts, an oven, a well and gardens, drawn in ink outlines and soft earthy colours", "The same village as last time, redrawn.")}
+
+<h2>Why we changed it</h2>
+<p>The pixels had hit a wall. The bigger and busier the valley got, the harder it was to make everything look like it belonged together. So we tried five different styles side by side, built a small test area in the best one, and then moved the whole game over.</p>
+
+<h2>Everything in it</h2>
+<p>That means about 3,000 pictures: both heroes in every pose, the villagers, all the wildlife, 30 kinds of fish, the caves and what lives in them, every building from the front, side and back, and every item in your pack. The world is drawn at twice the detail, and it moves smoothly instead of in pixel steps.</p>
+{fig("hunting", "Sneaking toward a deer with scent drifting away on the wind", "Sneaking up on a deer. The specks are your scent on the wind.")}
+<p>Some of it took more than one try. The first huntress looked like a cartoon standing next to the hunter, so she was drawn again from nothing, and so were the villagers.</p>
+{fig("choose", "The new game screen with the hunter, the huntress and a dark third figure", "The hunter, the huntress and someone else.")}
+
+<h2>Painted ground</h2>
+<p>The land is laid down in washes now. Grass runs into earth, shallows run into deep water, and the shore has an inked edge with foam lapping along it. Your paths still wear in where you walk.</p>
+{fig("snow", "Mammoths and other animals in the snow by the river", "White Shoulder, with ice along the bank.")}
+
+<h2>A map worth unfolding</h2>
+<p>The valley map is drawn on parchment. Places you haven't been are simply blank, and trees, bluffs, huts and caves appear as you find them. Cave maps got the same treatment.</p>
+{fig("map", "A parchment map of the valley, with the lands you have found painted in", "Press M. The blank parts are yours to fill in.")}
+
+<h2>New menus</h2>
+<p>The menus still climb with you from packed earth to wood, stone and crystal, but they're painted now, with clearer lettering, parchment pages and a new title screen.</p>
+{fig("crafting", "The crafting book with a parchment page showing what an item costs", "The crafting book.")}
+
+<h2>Good to know</h2>
+<p>The art is far more detailed, so the first visit downloads about 16 MB. After that your browser keeps it. The game also asks more of your device than before. If it feels slow, open the menu and set <strong>Graphics</strong> to Light; on Auto, it switches by itself when it can't keep up.</p>
+<p>Your camp carries over, and nothing about the rules has changed. If you spot something that looks wrong, <a href="/contact/">tell us</a>. You can also read about <a href="/news/flintwater-wood-stone-crystal/">the wood, stone and crystal update</a>.</p>
+<div class="cta"><a class="btn" href="/flintwater/">Play Flintwater</a><a href="/news/">← All news</a></div>
+"""
+page("/news/flintwater-ink-and-wash/", "Flintwater: ink and wash | FeroForge",
+     "Flintwater has a whole new look: every person, animal, building and menu redrawn in ink and wash, with painted ground, a parchment map and smoother movement.", ink, section="flintwater", og="flintwater/village")

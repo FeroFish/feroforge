@@ -2649,7 +2649,7 @@ o = fadeOf.get(a) ?? 1;
 o += ((hide ? 0.42 : 1) - o) * 0.16;
 fadeOf.set(a, o);
 g.globalAlpha = o > 0.98 ? 1 : o;
-drawObject(a, { outline: a === mark });
+drawObject(a, { outline: a === mark && o > 0.97 });
 g.globalAlpha = 1;
 }
 }
